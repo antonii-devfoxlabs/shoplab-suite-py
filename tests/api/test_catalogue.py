@@ -1,6 +1,11 @@
+import pytest
 from playwright.sync_api import APIRequestContext
 
+# Every test in this file checks story SL-3, the catalogue
+pytestmark = pytest.mark.sl3
 
+
+@pytest.mark.smoke
 def test_searching_for_desk_finds_the_three_desk_products(
     api_request: APIRequestContext,
 ) -> None:

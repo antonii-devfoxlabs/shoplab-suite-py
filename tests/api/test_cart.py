@@ -1,8 +1,12 @@
+import pytest
 from playwright.sync_api import APIRequestContext
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from helpers.cart import add_to_cart
+
+# Every test in this file checks story SL-4, the cart
+pytestmark = pytest.mark.sl4
 
 
 # The shape every response of the cart API has. The shop's fields are
@@ -32,6 +36,7 @@ class Cart(ShopModel):
     price: Price
 
 
+@pytest.mark.smoke
 def test_adding_desk_mat_puts_one_item_in_the_cart(
     api_request: APIRequestContext,
 ) -> None:
@@ -94,6 +99,7 @@ def test_removing_the_desk_mat_line_empties_the_cart(
     assert cart.item_count == 0
 
 
+@pytest.mark.sl3
 def test_a_product_out_of_stock_is_refused(
     api_request: APIRequestContext,
 ) -> None:

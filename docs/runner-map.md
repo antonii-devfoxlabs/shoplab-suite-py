@@ -37,6 +37,10 @@ each row into this suite.
 | `test.setTimeout(60_000)`, `test.slow()`   | `@pytest.mark.timeout(60)` on the test                | pytest-timeout       | A1.8        |
 | `{ timeout: 10_000 }` on one step          | `timeout=10_000` on one step                          | Playwright           | A1.8        |
 | `tag: "@SL-4"`, `--grep`                   | Markers, `-m`                                         | pytest               | A1.11       |
+| A tag on a whole `describe`                | A marker on the class, or `pytestmark` in the module  | pytest               | A1.11       |
+| `for (const phoneCase of …)`, a test each  | `@pytest.mark.parametrize`, `pytest.param(…, id=…)`   | pytest               | A1.11       |
+| `crypto.randomUUID()`                      | `uuid.uuid4()`                                        | Python, `uuid`       | A1.11       |
+| `test.extend` in one spec file             | A fixture in that test module                         | pytest               | A1.11       |
 | `test.only`, `--forbid-only`               | No `only`: name the test to run                       | pytest               | A1.4        |
 | `getByRole(…, { name, exact })`            | `get_by_role(…, name=…, exact=True)`                  | Playwright           | A1.6        |
 | `.first()`, `.last()`                      | `.first`, `.last`, without brackets                   | Playwright           | A1.6        |
@@ -76,6 +80,9 @@ each row into this suite.
 | `cart.spec.ts:6`, a line number    | A node id: `"file.py::test_name[chromium]"` | pytest                  | A1.4         |
 | `--list`                           | `--collect-only -q`                         | pytest                  | A1.4         |
 | `-g "desk"`, the title             | `-k desk`, the names; `and`, `or`, `not`    | pytest                  | A1.4         |
+| `--grep "@SL-4"`                   | `-m sl4`; `and`, `or`, `not`                | pytest                  | A1.11        |
+| `--grep-invert "@smoke"`           | `-m "not smoke"`                            | pytest                  | A1.11        |
+| The tags, in `README.md`           | `--markers`, from `pyproject.toml`          | pytest                  | A1.11        |
 | `--headed`                         | `--headed`                                  | pytest-playwright       | A1.4         |
 | `slowMo` in `launchOptions`        | `--slowmo 500`                              | pytest-playwright       | A1.4         |
 | `--debug`                          | `PWDEBUG=1` before the command              | Playwright              | A1.4         |

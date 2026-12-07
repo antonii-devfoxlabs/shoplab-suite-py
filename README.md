@@ -30,7 +30,9 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/ui/test_product_page.py` | The product page: badge, cart line, new tab                       |
 | `tests/api/test_catalogue.py`   | The products API: search, with no browser                         |
 | `tests/api/test_cart.py`        | The cart API: add, change, remove; out of stock; its shape        |
+| `tests/api/test_orders.py`      | The orders API, and the phone rule at checkout, per new customer  |
 | `helpers/cart.py`               | A shared step: put a product in the cart through the API          |
+| `helpers/customers.py`          | New invented customers with unique emails; cancel their orders    |
 | `tests/**/__init__.py`          | Empty: two test files in two folders may share a name             |
 | `helpers/__init__.py`           | Empty: makes `helpers` a package the tests import from            |
 
@@ -48,7 +50,9 @@ translates the tests that wait for a response or a new tab, and the
 tests that answer the page's requests with network routes. Lesson
 A1.10 translates the API tests, with a request fixture of the suite's
 own and a Pydantic model of the cart's shape, and the cart test that
-puts its products in through the API.
+puts its products in through the API. Lesson A1.11 groups the tests in
+classes, marks each with its story, and translates the orders tests,
+with a new customer per test and one test case per phone number.
 
 ## Run it
 
