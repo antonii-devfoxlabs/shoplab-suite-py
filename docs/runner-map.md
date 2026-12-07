@@ -21,7 +21,13 @@ each row into this suite.
 | `test()`, `test.describe()`                | A function; a module or a class                       | pytest               | A1.3, A1.11 |
 | `async`, `await`                           | None: the sync API                                    | Playwright           | A1.3        |
 | `{ page }`, `{ context }`                  | Fixtures `page`, `context`, `browser`                 | pytest-playwright    | A1.3, A1.7  |
-| `{ request }`                              | A fixture you write                                   | You, with Playwright | A1.10       |
+| `{ request }`                              | `api_request`, a fixture in `conftest.py`             | You, with Playwright | A1.10       |
+| `page.request`                             | `page.request`                                        | Playwright           | A1.10       |
+| `request.post(url, { data })`              | `api_request.post(url, data=…)`                       | Playwright           | A1.10       |
+| `await response.json()`, an object         | `response.json()`, a dictionary                       | Playwright           | A1.10       |
+| `response.headers()`                       | `response.headers`, without brackets                  | Playwright           | A1.10       |
+| A shape with `expect.any(Number)`          | A Pydantic model, `model_validate`                    | Pydantic             | A1.10       |
+| A helper, `helpers/cart.ts`                | A function in `helpers/cart.py`                       | Python               | A1.10       |
 | Your fixtures, `fixtures/shop.ts`          | `@pytest.fixture` in `conftest.py`                    | pytest               | A1.7, A1.14 |
 | `test.beforeEach`, `afterEach`             | A fixture with `autouse=True`, `yield`                | pytest               | A1.7        |
 | Fixture scope `"worker"`                   | `scope="session"`                                     | pytest               | A1.7        |
