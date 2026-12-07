@@ -14,44 +14,46 @@ each row into this suite.
 
 ## The test files
 
-| In shoplab-suite                  | In shoplab-suite-py                    | Who does it          | Lesson      |
-| --------------------------------- | -------------------------------------- | -------------------- | ----------- |
-| `npx playwright test`             | `uv run pytest`                        | pytest               | A1.2        |
-| Files `tests/**/*.spec.ts`        | Files `test_*.py`, functions `test_…`  | pytest               | A1.2, A1.3  |
-| `test()`, `test.describe()`       | A function; a module or a class        | pytest               | A1.3, A1.11 |
-| `async`, `await`                  | None: the sync API                     | Playwright           | A1.3        |
-| `{ page }`, `{ context }`         | Fixtures `page`, `context`, `browser`  | pytest-playwright    | A1.3, A1.7  |
-| `{ request }`                     | A fixture you write                    | You, with Playwright | A1.10       |
-| Your fixtures, `fixtures/shop.ts` | `@pytest.fixture` in `conftest.py`     | pytest               | A1.7, A1.14 |
-| `test.beforeEach`, `afterEach`    | A fixture with `autouse=True`, `yield` | pytest               | A1.7        |
-| Fixture scope `"worker"`          | `scope="session"`                      | pytest               | A1.7        |
-| `expect(locator)`, page, response | `expect(…)`                            | Playwright           | A1.5        |
-| `expect(value).toBe(…)`           | `assert`                               | pytest               | A1.5        |
-| `expect.poll(…)`                  | A loop: read, pause, read again        | You, with Playwright | A1.5        |
-| `tag: "@SL-4"`, `--grep`          | Markers, `-m`                          | pytest               | A1.11       |
-| `test.only`, `--forbid-only`      | No `only`: name the test to run        | pytest               | A1.4        |
-| `getByRole(…, { name, exact })`   | `get_by_role(…, name=…, exact=True)`   | Playwright           | A1.6        |
-| `.first()`, `.last()`             | `.first`, `.last`, without brackets    | Playwright           | A1.6        |
-| `/\d+$/i`, a pattern              | `re.compile(r"…", re.IGNORECASE)`      | Python, `re`         | A1.6        |
+| In shoplab-suite                         | In shoplab-suite-py                    | Who does it          | Lesson      |
+| ---------------------------------------- | -------------------------------------- | -------------------- | ----------- |
+| `npx playwright test`                    | `uv run pytest`                        | pytest               | A1.2        |
+| Files `tests/**/*.spec.ts`               | Files `test_*.py`, functions `test_…`  | pytest               | A1.2, A1.3  |
+| `test()`, `test.describe()`              | A function; a module or a class        | pytest               | A1.3, A1.11 |
+| `async`, `await`                         | None: the sync API                     | Playwright           | A1.3        |
+| `{ page }`, `{ context }`                | Fixtures `page`, `context`, `browser`  | pytest-playwright    | A1.3, A1.7  |
+| `{ request }`                            | A fixture you write                    | You, with Playwright | A1.10       |
+| Your fixtures, `fixtures/shop.ts`        | `@pytest.fixture` in `conftest.py`     | pytest               | A1.7, A1.14 |
+| `test.beforeEach`, `afterEach`           | A fixture with `autouse=True`, `yield` | pytest               | A1.7        |
+| Fixture scope `"worker"`                 | `scope="session"`                      | pytest               | A1.7        |
+| `expect(locator)`, page, response        | `expect(…)`                            | Playwright           | A1.5        |
+| `expect(value).toBe(…)`                  | `assert`                               | pytest               | A1.5        |
+| `expect.poll(…)`                         | A loop: read, pause, read again        | You, with Playwright | A1.5        |
+| `test.setTimeout(60_000)`, `test.slow()` | `@pytest.mark.timeout(60)` on the test | pytest-timeout       | A1.8        |
+| `{ timeout: 10_000 }` on one step        | `timeout=10_000` on one step           | Playwright           | A1.8        |
+| `tag: "@SL-4"`, `--grep`                 | Markers, `-m`                          | pytest               | A1.11       |
+| `test.only`, `--forbid-only`             | No `only`: name the test to run        | pytest               | A1.4        |
+| `getByRole(…, { name, exact })`          | `get_by_role(…, name=…, exact=True)`   | Playwright           | A1.6        |
+| `.first()`, `.last()`                    | `.first`, `.last`, without brackets    | Playwright           | A1.6        |
+| `/\d+$/i`, a pattern                     | `re.compile(r"…", re.IGNORECASE)`      | Python, `re`         | A1.6        |
 
 ## `playwright.config.ts`
 
-| In shoplab-suite                  | In shoplab-suite-py                     | Who does it       | Lesson |
-| --------------------------------- | --------------------------------------- | ----------------- | ------ |
-| `testDir: "./tests"`              | `testpaths` in `pyproject.toml`         | pytest            | A1.13  |
-| `fullyParallel`, workers          | `-n`                                    | pytest-xdist      | A1.17  |
-| `timeout` (each test's deadline)  | `--timeout`                             | pytest-timeout    | A1.8   |
-| `retries: 0`                      | Nothing: pytest never retries           | pytest            | A1.1   |
-| `expect: { timeout }`             | `expect.set_options(timeout=…)`         | Playwright        | A1.8   |
-| `reporter: list`                  | pytest's own lines, `-v`                | pytest            | A1.4   |
-| `reporter: html`                  | `--html`                                | pytest-html       | A1.18  |
-| `baseURL`                         | `--base-url`, `base_url`                | pytest-playwright | A1.13  |
-| `locale: "en-US"`                 | `browser_context_args` in `conftest.py` | pytest-playwright | A1.7   |
-| `actionTimeout`, …                | The context's defaults                  | Playwright        | A1.8   |
-| `screenshot`, `trace`             | `--screenshot`, `--tracing`             | pytest-playwright | A1.16  |
-| `projects`: setup, `dependencies` | A session fixture                       | pytest            | A1.12  |
-| `devices["Desktop Chrome"]`       | `--browser`, `--device`                 | pytest-playwright | A1.13  |
-| `.env`, read by the config        | Read in Python, from the environment    | You               | A1.13  |
+| In shoplab-suite                     | In shoplab-suite-py                     | Who does it       | Lesson |
+| ------------------------------------ | --------------------------------------- | ----------------- | ------ |
+| `testDir: "./tests"`                 | `testpaths` in `pyproject.toml`         | pytest            | A1.13  |
+| `fullyParallel`, workers             | `-n`                                    | pytest-xdist      | A1.17  |
+| `timeout` (each test's deadline)     | `timeout = "30"` in `pyproject.toml`    | pytest-timeout    | A1.8   |
+| `retries: 0`                         | Nothing: pytest never retries           | pytest            | A1.1   |
+| `expect: { timeout }`                | `expect.set_options` in `conftest.py`   | Playwright        | A1.8   |
+| `reporter: list`                     | pytest's own lines, `-v`                | pytest            | A1.4   |
+| `reporter: html`                     | `--html`                                | pytest-html       | A1.18  |
+| `baseURL`                            | `--base-url`, `base_url`                | pytest-playwright | A1.13  |
+| `locale: "en-US"`                    | `browser_context_args` in `conftest.py` | pytest-playwright | A1.7   |
+| `actionTimeout`, `navigationTimeout` | A `context` fixture in `conftest.py`    | Playwright        | A1.8   |
+| `screenshot`, `trace`                | `--screenshot`, `--tracing`             | pytest-playwright | A1.16  |
+| `projects`: setup, `dependencies`    | A session fixture                       | pytest            | A1.12  |
+| `devices["Desktop Chrome"]`          | `--browser`, `--device`                 | pytest-playwright | A1.13  |
+| `.env`, read by the config           | Read in Python, from the environment    | You               | A1.13  |
 
 ## Commands
 
@@ -65,6 +67,7 @@ each row into this suite.
 | `slowMo` in `launchOptions`        | `--slowmo 500`                              | pytest-playwright       | A1.4         |
 | `--debug`                          | `PWDEBUG=1` before the command              | Playwright              | A1.4         |
 | `page.pause()`                     | `page.pause()`, in a headed run             | Playwright              | A1.4         |
+| `--debug` turns off the deadline   | `--timeout 0`, beside `PWDEBUG=1`           | pytest-timeout          | A1.8         |
 | Exit code 1 for any red run        | Exit codes 0 to 6, one per reason           | pytest                  | A1.4         |
 | `--repeat-each=2`                  | `--count=2`                                 | pytest-repeat           | A1.16        |
 | `npx playwright codegen`           | `playwright codegen --target python-pytest` | Playwright              | A1.6         |
