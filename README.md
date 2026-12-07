@@ -15,20 +15,22 @@ browser in both. Every test here passes on ShopLab build 1.0.
 
 ## What is here
 
-| Path                    | What                                                     |
-| ----------------------- | -------------------------------------------------------- |
-| `README.md`             | This file                                                |
-| `docs/runner-map.md`    | Each job of Playwright Test, and who does it here (A1.1) |
-| `pyproject.toml`        | The project: its one package, and pytest's settings      |
-| `uv.lock`               | The exact version of every package, written by uv        |
-| `.python-version`       | The Python the suite runs on: 3.14                       |
-| `.gitignore`            | What Git leaves out: `.venv/`, `__pycache__/`            |
-| `tests/ui/test_cart.py` | The first test: Add to Cart makes the cart badge say 1   |
-| `tests/**/__init__.py`  | Empty: two test files in two folders may share a name    |
+| Path                      | What                                                     |
+| ------------------------- | -------------------------------------------------------- |
+| `README.md`               | This file                                                |
+| `docs/runner-map.md`      | Each job of Playwright Test, and who does it here (A1.1) |
+| `pyproject.toml`          | The project: its one package, and pytest's settings      |
+| `uv.lock`                 | The exact version of every package, written by uv        |
+| `.python-version`         | The Python the suite runs on: 3.14                       |
+| `.gitignore`              | What Git leaves out: `.venv/`, `__pycache__/`            |
+| `tests/ui/test_cart.py`   | The first test: Add to Cart makes the cart badge say 1   |
+| `tests/ui/test_header.py` | Catalogue in the header leads from the cart to it        |
+| `tests/**/__init__.py`    | Empty: two test files in two folders may share a name    |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
 Level 1 Suite in Python". Lesson A1.1 starts it with the map in
 `docs/`. Lesson A1.2 adds the Python project and the first run.
+Lesson A1.3 translates the header test.
 
 ## Run it
 
