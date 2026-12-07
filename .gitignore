@@ -1,0 +1,4 @@
+# Made by uv: the packages of this project
+.venv/
+# Made by Python and pytest on every run
+__pycache__/
