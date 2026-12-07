@@ -107,7 +107,7 @@ def test_a_product_out_of_stock_is_refused(
     assert response.status == 409
     body = response.json()
     assert body["error"]["code"] == "out_of_stock"
-    cart = api_request.get("/api/v1/cart")
-    assert cart.status == 200
-    cart_body = cart.json()
+    cart_response = api_request.get("/api/v1/cart")
+    assert cart_response.status == 200
+    cart_body = cart_response.json()
     assert cart_body["cart"]["itemCount"] == 0
