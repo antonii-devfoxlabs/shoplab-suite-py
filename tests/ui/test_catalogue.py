@@ -26,3 +26,99 @@ def test_searching_for_teapot_shows_no_products(page: Page) -> None:
     # Assert
     expect(page.get_by_text("No products match")).to_be_visible()
     expect(page.get_by_role("listitem")).to_have_count(0)
+
+
+def test_a_second_search_replaces_the_first_one(page: Page) -> None:
+    # Arrange: a first search, and its result on the page
+    page.goto("/catalogue")
+    search_box = page.get_by_label("Search by name")
+    search_button = page.get_by_role("button", name="Search")
+    search_box.fill("Teapot")
+    search_button.click()
+    expect(page.get_by_text("No products match")).to_be_visible()
+
+    # Act: select the first words and type over them, as a shopper does:
+    # Ctrl + A on Windows and Linux, Cmd + A on a Mac (lesson 10.3)
+    search_box.press("ControlOrMeta+A")
+    search_box.press_sequentially("Desk")
+    search_button.click()
+
+    # Assert
+    expect(page.get_by_role("listitem")).to_have_count(3)
+
+
+def test_choosing_a_category_shows_it_in_the_heading(page: Page) -> None:
+    # Arrange
+    page.goto("/catalogue")
+
+    # Act
+    page.get_by_label("Category").select_option("Travel")
+
+    # Assert
+    expect(page.get_by_role("heading", level=1)).to_have_text("Travel")
+
+
+def test_choosing_travel_shows_7_products(page: Page) -> None:
+    # Arrange
+    page.goto("/catalogue")
+
+    # Act
+    page.get_by_label("Category").select_option("Travel")
+
+    # Assert
+    expect(page.get_by_role("listitem")).to_have_count(7)
+
+
+def test_choosing_kitchen_puts_it_in_the_address(page: Page) -> None:
+    # Arrange
+    page.goto("/catalogue")
+
+    # Act
+    page.get_by_label("Category").select_option("Kitchen")
+
+    # Assert
+    expect(page).to_have_url("/catalogue?category=kitchen")
+
+
+def test_opening_page_2_puts_it_in_the_address(page: Page) -> None:
+    # Arrange
+    page.goto("/catalogue")
+
+    # Act
+    page.get_by_role("link", name="2", exact=True).click()
+
+    # Assert
+    expect(page).to_have_url("/catalogue?page=2")
+
+
+def test_opening_cable_organizer_shows_its_page(page: Page) -> None:
+    # Arrange
+    page.goto("/catalogue")
+
+    # Act
+    (
+        page.get_by_role("listitem")
+        .filter(has_text="Cable Organizer")
+        .get_by_role("link")
+        .click()
+    )
+
+    # Assert: on the product page
+    heading = page.get_by_role("heading", level=1)
+    expect(heading).to_have_text("Cable Organizer")
+
+
+def test_opening_cable_organizer_shows_its_price(page: Page) -> None:
+    # Arrange
+    page.goto("/catalogue")
+
+    # Act
+    (
+        page.get_by_role("listitem")
+        .filter(has_text="Cable Organizer")
+        .get_by_role("link")
+        .click()
+    )
+
+    # Assert: on the product page
+    expect(page.get_by_test_id("product-price")).to_have_text("€9.99")

@@ -28,6 +28,9 @@ each row into this suite.
 | `expect.poll(…)`                  | A loop: read, pause, read again       | You, with Playwright | A1.5        |
 | `tag: "@SL-4"`, `--grep`          | Markers, `-m`                         | pytest               | A1.11       |
 | `test.only`, `--forbid-only`      | No `only`: name the test to run       | pytest               | A1.4        |
+| `getByRole(…, { name, exact })`   | `get_by_role(…, name=…, exact=True)`  | Playwright           | A1.6        |
+| `.first()`, `.last()`             | `.first`, `.last`, without brackets   | Playwright           | A1.6        |
+| `/\d+$/i`, a pattern              | `re.compile(r"…", re.IGNORECASE)`     | Python, `re`         | A1.6        |
 
 ## `playwright.config.ts`
 
