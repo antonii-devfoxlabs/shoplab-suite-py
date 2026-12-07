@@ -20,6 +20,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `README.md`                  | This file                                                |
 | `docs/runner-map.md`         | Each job of Playwright Test, and who does it here (A1.1) |
 | `pyproject.toml`             | The project: its one package, and pytest's settings      |
+| `conftest.py`                | Fixtures for every test: each page opens in English      |
 | `uv.lock`                    | The exact version of every package, written by uv        |
 | `.python-version`            | The Python the suite runs on: 3.14                       |
 | `.gitignore`                 | What Git leaves out: `.venv/`, `__pycache__/`            |
@@ -35,7 +36,8 @@ Lesson A1.3 translates the header test. Lesson A1.4 adds the
 commands that run and read it to the map. Lesson A1.5 translates the
 search tests, and their checks. Lesson A1.6 translates the rest of the
 catalogue tests that need no network route, with their locators and
-actions.
+actions. Lesson A1.7 adds `conftest.py`, where the suite changes a
+fixture of the plugin so that every page opens in English.
 
 ## Run it
 
