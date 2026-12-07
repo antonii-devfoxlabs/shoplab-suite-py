@@ -1,7 +1,13 @@
+from collections.abc import Iterator
 from typing import Any
 
 import pytest
-from playwright.sync_api import BrowserContext, expect
+from playwright.sync_api import (
+    APIRequestContext,
+    BrowserContext,
+    Playwright,
+    expect,
+)
 
 # Every retrying assertion keeps reading for 5 seconds, as
 # expect: { timeout: 5_000 } in the TypeScript suite's config (lesson 5.5)
@@ -24,3 +30,15 @@ def context(context: BrowserContext) -> BrowserContext:
     context.set_default_timeout(10_000)
     context.set_default_navigation_timeout(15_000)
     return context
+
+
+@pytest.fixture
+def api_request(
+    playwright: Playwright,
+    base_url: str,
+) -> Iterator[APIRequestContext]:
+    # Requests to the shop with no browser, and cookies of their own, as
+    # the request fixture of Playwright Test (lesson 6.2)
+    request_context = playwright.request.new_context(base_url=base_url)
+    yield request_context
+    request_context.dispose()

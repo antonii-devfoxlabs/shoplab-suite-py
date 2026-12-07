@@ -15,20 +15,24 @@ browser in both. Every test here passes on ShopLab build 1.0.
 
 ## What is here
 
-| Path                            | What                                                            |
-| ------------------------------- | --------------------------------------------------------------- |
-| `README.md`                     | This file                                                       |
-| `docs/runner-map.md`            | Each job of Playwright Test, and who does it here (A1.1)        |
-| `pyproject.toml`                | The project: its packages, and pytest's settings                |
-| `conftest.py`                   | For every test: English pages, and each step's deadline         |
-| `uv.lock`                       | The exact version of every package, written by uv               |
-| `.python-version`               | The Python the suite runs on: 3.14                              |
-| `.gitignore`                    | What Git leaves out: `.venv/`, `__pycache__/`                   |
-| `tests/ui/test_cart.py`         | The cart badge, and a cart that cannot load                     |
-| `tests/ui/test_header.py`       | Catalogue in the header leads from the cart to it               |
-| `tests/ui/test_catalogue.py`    | The catalogue: search, categories, pages, cards, a failing shop |
-| `tests/ui/test_product_page.py` | The product page: badge, cart line, new tab                     |
-| `tests/**/__init__.py`          | Empty: two test files in two folders may share a name           |
+| Path                            | What                                                              |
+| ------------------------------- | ----------------------------------------------------------------- |
+| `README.md`                     | This file                                                         |
+| `docs/runner-map.md`            | Each job of Playwright Test, and who does it here (A1.1)          |
+| `pyproject.toml`                | The project: its packages, and pytest's settings                  |
+| `conftest.py`                   | For every test: English pages, each step's deadline, API requests |
+| `uv.lock`                       | The exact version of every package, written by uv                 |
+| `.python-version`               | The Python the suite runs on: 3.14                                |
+| `.gitignore`                    | What Git leaves out: `.venv/`, `__pycache__/`                     |
+| `tests/ui/test_cart.py`         | The cart badge, its lines, and a cart that cannot load            |
+| `tests/ui/test_header.py`       | Catalogue in the header leads from the cart to it                 |
+| `tests/ui/test_catalogue.py`    | The catalogue: search, categories, pages, cards, a failing shop   |
+| `tests/ui/test_product_page.py` | The product page: badge, cart line, new tab                       |
+| `tests/api/test_catalogue.py`   | The products API: search, with no browser                         |
+| `tests/api/test_cart.py`        | The cart API: add, change, remove; out of stock; its shape        |
+| `helpers/cart.py`               | A shared step: put a product in the cart through the API          |
+| `tests/**/__init__.py`          | Empty: two test files in two folders may share a name             |
+| `helpers/__init__.py`           | Empty: makes `helpers` a package the tests import from            |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
 Level 1 Suite in Python". Lesson A1.1 starts it with the map in
@@ -41,7 +45,10 @@ actions. Lesson A1.7 adds `conftest.py`, where the suite changes a
 fixture of the plugin so that every page opens in English. Lesson A1.8
 gives every step, every check and every test a deadline. Lesson A1.9
 translates the tests that wait for a response or a new tab, and the
-tests that answer the page's requests with network routes.
+tests that answer the page's requests with network routes. Lesson
+A1.10 translates the API tests, with a request fixture of the suite's
+own and a Pydantic model of the cart's shape, and the cart test that
+puts its products in through the API.
 
 ## Run it
 

@@ -1,5 +1,7 @@
 from playwright.sync_api import Page, expect
 
+from helpers.cart import add_to_cart
+
 
 def test_adding_a_product_makes_the_cart_badge_say_1(page: Page) -> None:
     # Act
@@ -13,6 +15,29 @@ def test_adding_a_product_makes_the_cart_badge_say_1(page: Page) -> None:
 
     # Assert
     expect(page.get_by_label("items in the cart")).to_have_text("1")
+
+
+def test_removing_desk_mat_leaves_cable_organizer(page: Page) -> None:
+    # Arrange: two lines in the page's cart, added through the API
+    cable_item_id = add_to_cart(page.request, 10)
+    add_to_cart(page.request, 11)
+    page.goto("/cart")
+    cart_rows = page.get_by_role("table").get_by_role("row")
+
+    # Act
+    (
+        cart_rows.filter(has_text="Desk Mat")
+        .get_by_role("button", name="Remove")
+        .click()
+    )
+
+    # Assert
+    expect(cart_rows.filter(has_text="Cable Organizer")).to_have_count(1)
+    expect(cart_rows.filter(has_text="Desk Mat")).to_have_count(0)
+
+    # Clean up
+    removed = page.request.delete(f"/api/v1/cart/items/{cable_item_id}")
+    assert removed.status == 200
 
 
 def test_a_cart_answer_of_500_says_so(page: Page) -> None:
