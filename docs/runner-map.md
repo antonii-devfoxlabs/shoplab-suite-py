@@ -48,8 +48,17 @@ each row into this suite.
 
 ## Commands
 
-| In shoplab-suite             | In shoplab-suite-py                         | Who does it             | Lesson       |
-| ---------------------------- | ------------------------------------------- | ----------------------- | ------------ |
-| `--repeat-each=2`            | `--count=2`                                 | pytest-repeat           | A1.16        |
-| `npx playwright codegen`     | `playwright codegen --target python-pytest` | Playwright              | A1.6         |
-| `npx playwright show-report` | `playwright show-trace`, the HTML report    | Playwright, pytest-html | A1.16, A1.18 |
+| In shoplab-suite                   | In shoplab-suite-py                         | Who does it             | Lesson       |
+| ---------------------------------- | ------------------------------------------- | ----------------------- | ------------ |
+| `npx playwright test cart.spec.ts` | `uv run pytest tests/ui/test_cart.py`       | pytest                  | A1.4         |
+| `cart.spec.ts:6`, a line number    | A node id: `"file.py::test_name[chromium]"` | pytest                  | A1.4         |
+| `--list`                           | `--collect-only -q`                         | pytest                  | A1.4         |
+| `-g "desk"`, the title             | `-k desk`, the names; `and`, `or`, `not`    | pytest                  | A1.4         |
+| `--headed`                         | `--headed`                                  | pytest-playwright       | A1.4         |
+| `slowMo` in `launchOptions`        | `--slowmo 500`                              | pytest-playwright       | A1.4         |
+| `--debug`                          | `PWDEBUG=1` before the command              | Playwright              | A1.4         |
+| `page.pause()`                     | `page.pause()`, in a headed run             | Playwright              | A1.4         |
+| Exit code 1 for any red run        | Exit codes 0 to 6, one per reason           | pytest                  | A1.4         |
+| `--repeat-each=2`                  | `--count=2`                                 | pytest-repeat           | A1.16        |
+| `npx playwright codegen`           | `playwright codegen --target python-pytest` | Playwright              | A1.6         |
+| `npx playwright show-report`       | `playwright show-trace`, the HTML report    | Playwright, pytest-html | A1.16, A1.18 |

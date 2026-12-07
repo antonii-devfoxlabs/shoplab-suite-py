@@ -30,7 +30,8 @@ browser in both. Every test here passes on ShopLab build 1.0.
 The suite grows lesson by lesson through Part 1 of the bonus, "The
 Level 1 Suite in Python". Lesson A1.1 starts it with the map in
 `docs/`. Lesson A1.2 adds the Python project and the first run.
-Lesson A1.3 translates the header test.
+Lesson A1.3 translates the header test. Lesson A1.4 adds the
+commands that run and read it to the map.
 
 ## Run it
 
