@@ -15,19 +15,20 @@ browser in both. Every test here passes on ShopLab build 1.0.
 
 ## What is here
 
-| Path                         | What                                                     |
-| ---------------------------- | -------------------------------------------------------- |
-| `README.md`                  | This file                                                |
-| `docs/runner-map.md`         | Each job of Playwright Test, and who does it here (A1.1) |
-| `pyproject.toml`             | The project: its packages, and pytest's settings         |
-| `conftest.py`                | For every test: English pages, and each step's deadline  |
-| `uv.lock`                    | The exact version of every package, written by uv        |
-| `.python-version`            | The Python the suite runs on: 3.14                       |
-| `.gitignore`                 | What Git leaves out: `.venv/`, `__pycache__/`            |
-| `tests/ui/test_cart.py`      | The first test: Add to Cart makes the cart badge say 1   |
-| `tests/ui/test_header.py`    | Catalogue in the header leads from the cart to it        |
-| `tests/ui/test_catalogue.py` | The catalogue: search, categories, pages, product cards  |
-| `tests/**/__init__.py`       | Empty: two test files in two folders may share a name    |
+| Path                            | What                                                            |
+| ------------------------------- | --------------------------------------------------------------- |
+| `README.md`                     | This file                                                       |
+| `docs/runner-map.md`            | Each job of Playwright Test, and who does it here (A1.1)        |
+| `pyproject.toml`                | The project: its packages, and pytest's settings                |
+| `conftest.py`                   | For every test: English pages, and each step's deadline         |
+| `uv.lock`                       | The exact version of every package, written by uv               |
+| `.python-version`               | The Python the suite runs on: 3.14                              |
+| `.gitignore`                    | What Git leaves out: `.venv/`, `__pycache__/`                   |
+| `tests/ui/test_cart.py`         | The cart badge, and a cart that cannot load                     |
+| `tests/ui/test_header.py`       | Catalogue in the header leads from the cart to it               |
+| `tests/ui/test_catalogue.py`    | The catalogue: search, categories, pages, cards, a failing shop |
+| `tests/ui/test_product_page.py` | The product page: badge, cart line, new tab                     |
+| `tests/**/__init__.py`          | Empty: two test files in two folders may share a name           |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
 Level 1 Suite in Python". Lesson A1.1 starts it with the map in
@@ -38,7 +39,9 @@ search tests, and their checks. Lesson A1.6 translates the rest of the
 catalogue tests that need no network route, with their locators and
 actions. Lesson A1.7 adds `conftest.py`, where the suite changes a
 fixture of the plugin so that every page opens in English. Lesson A1.8
-gives every step, every check and every test a deadline.
+gives every step, every check and every test a deadline. Lesson A1.9
+translates the tests that wait for a response or a new tab, and the
+tests that answer the page's requests with network routes.
 
 ## Run it
 
