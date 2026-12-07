@@ -69,4 +69,5 @@ each row into this suite.
 | `--repeat-each=2`                  | `--count=2`                                 | pytest-repeat           | A1.16        |
 | `npx playwright codegen`           | `playwright codegen --target python-pytest` | Playwright              | A1.6         |
 | Follow the `import` of a fixture   | `--fixtures`, `--fixtures-per-test`         | pytest                  | A1.7         |
+| `console.log` shows in the output  | `-s`, to see what tests print               | pytest                  | A1.7         |
 | `npx playwright show-report`       | `playwright show-trace`, the HTML report    | Playwright, pytest-html | A1.16, A1.18 |
