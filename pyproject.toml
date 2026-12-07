@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "pytest-playwright==0.10.0",
+    "pytest-timeout==2.4.0",
 ]
 
 [tool.pytest]
@@ -12,3 +13,6 @@ dependencies = [
 filterwarnings = [
     "ignore:Session-scoped fixtures:pytest.PytestRemovedIn10Warning",
 ]
+# Each test may take 30 seconds in all, as timeout: 30_000 in the
+# TypeScript suite's config (lesson 5.5). pytest-timeout reads it.
+timeout = "30"
