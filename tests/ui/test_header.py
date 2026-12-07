@@ -1,7 +1,9 @@
 from playwright.sync_api import Page, expect
 
 
-def test_catalogue_leads_from_the_empty_cart_to_the_catalogue(page: Page) -> None:
+def test_catalogue_leads_from_the_empty_cart_to_the_catalogue(
+    page: Page,
+) -> None:
     # Arrange
     page.goto("/cart")
     expect(page.get_by_text("Your cart is empty.")).to_be_visible()
