@@ -1,6 +1,8 @@
+import pytest
 from playwright.sync_api import BrowserContext, Page, expect
 
 
+@pytest.mark.sl4
 def test_choosing_3_desk_mats_makes_the_badge_say_3(page: Page) -> None:
     # Arrange
     page.goto("/products/11")
@@ -13,6 +15,7 @@ def test_choosing_3_desk_mats_makes_the_badge_say_3(page: Page) -> None:
     expect(page.get_by_label("items in the cart")).to_have_text("3")
 
 
+@pytest.mark.sl4
 def test_adding_desk_mat_puts_one_line_in_the_cart(page: Page) -> None:
     # Arrange
     page.goto("/products/11")

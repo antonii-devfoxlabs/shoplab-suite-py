@@ -1,0 +1,40 @@
+import uuid
+
+from playwright.sync_api import APIRequestContext
+
+# The password of every customer the suite signs up. A test that signs
+# in again reads it from here, so the copies always stay the same.
+CUSTOMER_PASSWORD = "practice-only"
+
+
+# A new invented customer, with an email no other test has used. The
+# email is made inside the function, so every call gets a new one.
+def new_customer() -> dict[str, str]:
+    return {
+        "firstName": "Ana",
+        "lastName": "Lopez",
+        "email": f"ana.{uuid.uuid4()}@example.com",
+        "password": CUSTOMER_PASSWORD,
+    }
+
+
+# Signs up a new invented customer through the API. The shop signs them
+# in at once, in the request context that sent the sign-up.
+def sign_up_customer(api_request: APIRequestContext) -> str:
+    customer = new_customer()
+    response = api_request.post("/api/v1/auth/sign-up", data=customer)
+    assert response.status == 201
+    return customer["email"]
+
+
+# Cancels every order of the signed-in customer that can still be
+# cancelled
+def cancel_open_orders(api_request: APIRequestContext) -> None:
+    response = api_request.get("/api/v1/orders")
+    assert response.status == 200
+    for order in response.json()["orders"]:
+        if order["canCancel"]:
+            cancelled = api_request.post(
+                f"/api/v1/orders/{order['id']}/cancel",
+            )
+            assert cancelled.status == 200

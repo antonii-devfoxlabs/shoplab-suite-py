@@ -17,3 +17,17 @@ filterwarnings = [
 # Each test may take 30 seconds in all, as timeout: 30_000 in the
 # TypeScript suite's config (lesson 5.5). pytest-timeout reads it.
 timeout = "30"
+# The labels a test may carry, as the tags of the TypeScript suite
+# (lesson 8.5). -m picks the tests by them: -m sl4, -m smoke.
+markers = [
+    "sl1: story SL-1, Sign up",
+    "sl2: story SL-2, Sign in and sign out",
+    "sl3: story SL-3, Browse the catalogue",
+    "sl4: story SL-4, Cart",
+    "sl5: story SL-5, Promo codes",
+    "sl6: story SL-6, Delivery prices",
+    "sl7: story SL-7, Checkout",
+    "sl8: story SL-8, Orders",
+    "sl9: story SL-9, On every page",
+    "smoke: a few fast tests of the main road, run first (lesson 10.6)",
+]
