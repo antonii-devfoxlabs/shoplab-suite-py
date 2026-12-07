@@ -13,3 +13,34 @@ def test_adding_a_product_makes_the_cart_badge_say_1(page: Page) -> None:
 
     # Assert
     expect(page.get_by_label("items in the cart")).to_have_text("1")
+
+
+def test_a_cart_answer_of_500_says_so(page: Page) -> None:
+    # Arrange: answer the page's request for the cart with a 500
+    page.route(
+        "**/api/v1/cart",
+        lambda route: route.fulfill(status=500),
+    )
+
+    # Act
+    page.goto("/cart")
+
+    # Assert
+    expect(
+        page.get_by_text("Something went wrong. Please try again.")
+    ).to_be_visible()
+    expect(page.get_by_role("heading", name="Your cart")).to_have_count(0)
+
+
+def test_a_cart_request_with_no_answer_says_so(page: Page) -> None:
+    # Arrange: fail the page's request for the cart, as a lost connection
+    page.route("**/api/v1/cart", lambda route: route.abort())
+
+    # Act
+    page.goto("/cart")
+
+    # Assert
+    expect(
+        page.get_by_text("The shop did not answer. Check your connection.")
+    ).to_be_visible()
+    expect(page.get_by_role("heading", name="Your cart")).to_have_count(0)

@@ -1,4 +1,4 @@
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, Route, expect
 
 
 def test_searching_for_desk_shows_the_three_desk_products(page: Page) -> None:
@@ -122,3 +122,41 @@ def test_opening_cable_organizer_shows_its_price(page: Page) -> None:
 
     # Assert: on the product page
     expect(page.get_by_test_id("product-price")).to_have_text("€9.99")
+
+
+def test_a_catalogue_that_cannot_load_says_so(page: Page) -> None:
+    # Arrange: answer the page's request for products with a 500
+    page.route(
+        "**/api/v1/products?*",
+        lambda route: route.fulfill(status=500),
+    )
+
+    # Act
+    page.goto("/catalogue")
+
+    # Assert
+    expect(
+        page.get_by_text("Something went wrong. Please try again.")
+    ).to_be_visible()
+    expect(page.get_by_role("listitem")).to_have_count(0)
+
+
+def test_a_slow_catalogue_says_it_is_loading(page: Page) -> None:
+    # Arrange: hold the shop's answer until the test lets it through
+    answer_allowed = False
+
+    def hold_the_answer(route: Route) -> None:
+        while not answer_allowed:
+            page.wait_for_timeout(50)
+        route.continue_()
+
+    page.route("**/api/v1/products?*", hold_the_answer)
+
+    # Act
+    page.goto("/catalogue")
+
+    # Assert
+    expect(page.get_by_text("Loading the catalogue…")).to_be_visible()
+    answer_allowed = True
+    expect(page.get_by_role("listitem")).to_have_count(12)
+    expect(page.get_by_text("Loading the catalogue…")).to_be_hidden()

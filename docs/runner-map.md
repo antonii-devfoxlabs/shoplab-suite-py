@@ -14,27 +14,34 @@ each row into this suite.
 
 ## The test files
 
-| In shoplab-suite                         | In shoplab-suite-py                    | Who does it          | Lesson      |
-| ---------------------------------------- | -------------------------------------- | -------------------- | ----------- |
-| `npx playwright test`                    | `uv run pytest`                        | pytest               | A1.2        |
-| Files `tests/**/*.spec.ts`               | Files `test_*.py`, functions `test_…`  | pytest               | A1.2, A1.3  |
-| `test()`, `test.describe()`              | A function; a module or a class        | pytest               | A1.3, A1.11 |
-| `async`, `await`                         | None: the sync API                     | Playwright           | A1.3        |
-| `{ page }`, `{ context }`                | Fixtures `page`, `context`, `browser`  | pytest-playwright    | A1.3, A1.7  |
-| `{ request }`                            | A fixture you write                    | You, with Playwright | A1.10       |
-| Your fixtures, `fixtures/shop.ts`        | `@pytest.fixture` in `conftest.py`     | pytest               | A1.7, A1.14 |
-| `test.beforeEach`, `afterEach`           | A fixture with `autouse=True`, `yield` | pytest               | A1.7        |
-| Fixture scope `"worker"`                 | `scope="session"`                      | pytest               | A1.7        |
-| `expect(locator)`, page, response        | `expect(…)`                            | Playwright           | A1.5        |
-| `expect(value).toBe(…)`                  | `assert`                               | pytest               | A1.5        |
-| `expect.poll(…)`                         | A loop: read, pause, read again        | You, with Playwright | A1.5        |
-| `test.setTimeout(60_000)`, `test.slow()` | `@pytest.mark.timeout(60)` on the test | pytest-timeout       | A1.8        |
-| `{ timeout: 10_000 }` on one step        | `timeout=10_000` on one step           | Playwright           | A1.8        |
-| `tag: "@SL-4"`, `--grep`                 | Markers, `-m`                          | pytest               | A1.11       |
-| `test.only`, `--forbid-only`             | No `only`: name the test to run        | pytest               | A1.4        |
-| `getByRole(…, { name, exact })`          | `get_by_role(…, name=…, exact=True)`   | Playwright           | A1.6        |
-| `.first()`, `.last()`                    | `.first`, `.last`, without brackets    | Playwright           | A1.6        |
-| `/\d+$/i`, a pattern                     | `re.compile(r"…", re.IGNORECASE)`      | Python, `re`         | A1.6        |
+| In shoplab-suite                           | In shoplab-suite-py                                   | Who does it          | Lesson      |
+| ------------------------------------------ | ----------------------------------------------------- | -------------------- | ----------- |
+| `npx playwright test`                      | `uv run pytest`                                       | pytest               | A1.2        |
+| Files `tests/**/*.spec.ts`                 | Files `test_*.py`, functions `test_…`                 | pytest               | A1.2, A1.3  |
+| `test()`, `test.describe()`                | A function; a module or a class                       | pytest               | A1.3, A1.11 |
+| `async`, `await`                           | None: the sync API                                    | Playwright           | A1.3        |
+| `{ page }`, `{ context }`                  | Fixtures `page`, `context`, `browser`                 | pytest-playwright    | A1.3, A1.7  |
+| `{ request }`                              | A fixture you write                                   | You, with Playwright | A1.10       |
+| Your fixtures, `fixtures/shop.ts`          | `@pytest.fixture` in `conftest.py`                    | pytest               | A1.7, A1.14 |
+| `test.beforeEach`, `afterEach`             | A fixture with `autouse=True`, `yield`                | pytest               | A1.7        |
+| Fixture scope `"worker"`                   | `scope="session"`                                     | pytest               | A1.7        |
+| `expect(locator)`, page, response          | `expect(…)`                                           | Playwright           | A1.5        |
+| `expect(value).toBe(…)`                    | `assert`                                              | pytest               | A1.5        |
+| `expect.poll(…)`                           | A loop: read, pause, read again                       | You, with Playwright | A1.5        |
+| `test.setTimeout(60_000)`, `test.slow()`   | `@pytest.mark.timeout(60)` on the test                | pytest-timeout       | A1.8        |
+| `{ timeout: 10_000 }` on one step          | `timeout=10_000` on one step                          | Playwright           | A1.8        |
+| `tag: "@SL-4"`, `--grep`                   | Markers, `-m`                                         | pytest               | A1.11       |
+| `test.only`, `--forbid-only`               | No `only`: name the test to run                       | pytest               | A1.4        |
+| `getByRole(…, { name, exact })`            | `get_by_role(…, name=…, exact=True)`                  | Playwright           | A1.6        |
+| `.first()`, `.last()`                      | `.first`, `.last`, without brackets                   | Playwright           | A1.6        |
+| `/\d+$/i`, a pattern                       | `re.compile(r"…", re.IGNORECASE)`                     | Python, `re`         | A1.6        |
+| `page.waitForResponse(…)`, then `await` it | `with page.expect_response(…) as …:` around the step  | Playwright           | A1.9        |
+| `context.waitForEvent("page")`, `"popup"`  | `context.expect_page()`, `page.expect_popup()`        | Playwright           | A1.9        |
+| `page.on("dialog", async (dialog) => …)`   | `page.on("dialog", …)` with a plain function          | Playwright           | A1.9        |
+| `response.status()`, `dialog.message()`    | `response.status`, `dialog.message`, without brackets | Playwright           | A1.9        |
+| `route.fulfill({ status: 500 })`           | `route.fulfill(status=500)`                           | Playwright           | A1.9        |
+| `route.continue()`, `route.abort()`        | `route.continue_()`, `route.abort()`                  | Playwright           | A1.9        |
+| A promise the route handler awaits         | A handler that waits until a flag is set              | You, with Playwright | A1.9        |
 
 ## `playwright.config.ts`
 
