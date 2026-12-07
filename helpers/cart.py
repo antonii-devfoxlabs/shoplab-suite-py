@@ -1,9 +1,9 @@
 from playwright.sync_api import APIRequestContext
 
 
-# Puts a product in the cart of the request, through the API, and hands
-# back the item id of its line. A test that removes or changes the line
-# needs that id.
+# Puts a product in the cart of this request context, through the API,
+# and hands back the item id of its line. A test that removes or changes
+# the line needs that id.
 def add_to_cart(
     api_request: APIRequestContext,
     product_id: int,
