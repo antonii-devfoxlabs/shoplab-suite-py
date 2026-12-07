@@ -25,6 +25,7 @@ each row into this suite.
 | Your fixtures, `fixtures/shop.ts` | `@pytest.fixture` in `conftest.py`    | pytest               | A1.7, A1.14 |
 | `expect(locator)`, page, response | `expect(…)`                           | Playwright           | A1.5        |
 | `expect(value).toBe(…)`           | `assert`                              | pytest               | A1.5        |
+| `expect.poll(…)`                  | A loop: read, pause, read again       | You, with Playwright | A1.5        |
 | `tag: "@SL-4"`, `--grep`          | Markers, `-m`                         | pytest               | A1.11       |
 | `test.only`, `--forbid-only`      | No `only`: name the test to run       | pytest               | A1.4        |
 
