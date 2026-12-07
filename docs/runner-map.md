@@ -1,0 +1,55 @@
+# Where each job of the runner goes in Python
+
+The TypeScript suite runs on Playwright Test: one package that finds,
+runs and reports the tests, and also gives them their fixtures, their
+settings and their evidence. Playwright, the library under it, drives
+the browser.
+
+In Python, the same library drives the browser, with the same methods
+in `snake_case`. The runner's jobs are shared out: pytest finds, runs
+and reports the tests; the pytest-playwright plugin gives them a
+browser, a context and a page; other plugins add what pytest does not
+do by itself. The column "Lesson" says which lesson of Bonus A builds
+each row into this suite.
+
+## The test files
+
+| In shoplab-suite                  | In shoplab-suite-py                   | Who does it          | Lesson      |
+| --------------------------------- | ------------------------------------- | -------------------- | ----------- |
+| `npx playwright test`             | `uv run pytest`                       | pytest               | A1.2        |
+| Files `tests/**/*.spec.ts`        | Files `test_*.py`, functions `test_…` | pytest               | A1.2, A1.3  |
+| `test()`, `test.describe()`       | A function; a module or a class       | pytest               | A1.3, A1.11 |
+| `async`, `await`                  | None: the sync API                    | Playwright           | A1.3        |
+| `{ page }`, `{ context }`         | Fixtures `page`, `context`, `browser` | pytest-playwright    | A1.3, A1.7  |
+| `{ request }`                     | A fixture you write                   | You, with Playwright | A1.10       |
+| Your fixtures, `fixtures/shop.ts` | `@pytest.fixture` in `conftest.py`    | pytest               | A1.7, A1.14 |
+| `expect(locator)`, page, response | `expect(…)`                           | Playwright           | A1.5        |
+| `expect(value).toBe(…)`           | `assert`                              | pytest               | A1.5        |
+| `tag: "@SL-4"`, `--grep`          | Markers, `-m`                         | pytest               | A1.11       |
+| `test.only`, `--forbid-only`      | No `only`: name the test to run       | pytest               | A1.4        |
+
+## `playwright.config.ts`
+
+| In shoplab-suite                  | In shoplab-suite-py                  | Who does it       | Lesson      |
+| --------------------------------- | ------------------------------------ | ----------------- | ----------- |
+| `testDir: "./tests"`              | `testpaths` in `pyproject.toml`      | pytest            | A1.13       |
+| `fullyParallel`, workers          | `-n`                                 | pytest-xdist      | A1.17       |
+| `timeout` (each test's deadline)  | `--timeout`                          | pytest-timeout    | A1.8        |
+| `retries: 0`                      | Nothing: pytest never retries        | pytest            | A1.1        |
+| `expect: { timeout }`             | `expect.set_options(timeout=…)`      | Playwright        | A1.8        |
+| `reporter: list`                  | pytest's own lines, `-v`             | pytest            | A1.4        |
+| `reporter: html`                  | `--html`                             | pytest-html       | A1.18       |
+| `baseURL`                         | `--base-url`, `base_url`             | pytest-playwright | A1.13       |
+| `locale`, `actionTimeout`, …      | The context's options and defaults   | Playwright        | A1.8, A1.13 |
+| `screenshot`, `trace`             | `--screenshot`, `--tracing`          | pytest-playwright | A1.16       |
+| `projects`: setup, `dependencies` | A session fixture                    | pytest            | A1.12       |
+| `devices["Desktop Chrome"]`       | `--browser`, `--device`              | pytest-playwright | A1.13       |
+| `.env`, read by the config        | Read in Python, from the environment | You               | A1.13       |
+
+## Commands
+
+| In shoplab-suite             | In shoplab-suite-py                         | Who does it             | Lesson       |
+| ---------------------------- | ------------------------------------------- | ----------------------- | ------------ |
+| `--repeat-each=2`            | `--count=2`                                 | pytest-repeat           | A1.16        |
+| `npx playwright codegen`     | `playwright codegen --target python-pytest` | Playwright              | A1.6         |
+| `npx playwright show-report` | `playwright show-trace`, the HTML report    | Playwright, pytest-html | A1.16, A1.18 |
