@@ -23,6 +23,7 @@ each row into this suite.
 | `{ page }`, `{ context }`                   | Fixtures `page`, `context`, `browser`                                      | pytest-playwright         | A1.3, A1.7  |
 | `{ request }`                               | `api_request`, a fixture in `conftest.py`                                  | You, with Playwright      | A1.10       |
 | `page.request`                              | `page.request`                                                             | Playwright                | A1.10       |
+| `page.request` calls in the trace           | In no trace: `add_to_cart` puts the answer in its failure                  | You, with pytest          | A1.16       |
 | `request.post(url, { data })`               | `api_request.post(url, data=…)`                                            | Playwright                | A1.10       |
 | `await response.json()`, an object          | `response.json()`, a dictionary                                            | Playwright                | A1.10       |
 | `response.headers()`                        | `response.headers`, without brackets                                       | Playwright                | A1.10       |
@@ -64,26 +65,28 @@ each row into this suite.
 
 ## `playwright.config.ts`
 
-| In shoplab-suite                     | In shoplab-suite-py                     | Who does it       | Lesson |
-| ------------------------------------ | --------------------------------------- | ----------------- | ------ |
-| `testDir: "./tests"`                 | `testpaths` in `pyproject.toml`         | pytest            | A1.13  |
-| A typo in the config fails `tsc`     | `strict = true` in `pyproject.toml`     | pytest            | A1.13  |
-| `fullyParallel`, workers             | `-n`                                    | pytest-xdist      | A1.17  |
-| `timeout` (each test's deadline)     | `timeout = "30"` in `pyproject.toml`    | pytest-timeout    | A1.8   |
-| `retries: 0`                         | Nothing: pytest never retries           | pytest            | A1.1   |
-| `expect: { timeout }`                | `expect.set_options` in `conftest.py`   | Playwright        | A1.8   |
-| `reporter: list`                     | pytest's own lines, `-v`                | pytest            | A1.4   |
-| `reporter: html`                     | `--html`                                | pytest-html       | A1.18  |
-| `baseURL`                            | `base_url` in `pyproject.toml`          | pytest-playwright | A1.13  |
-| `process.env.SHOPLAB_URL`            | `PYTEST_BASE_URL`, `--base-url`         | pytest-playwright | A1.13  |
-| `locale: "en-US"`                    | `browser_context_args` in `conftest.py` | pytest-playwright | A1.7   |
-| `actionTimeout`, `navigationTimeout` | A `context` fixture in `conftest.py`    | Playwright        | A1.8   |
-| `screenshot`, `trace`                | `--screenshot`, `--tracing`             | pytest-playwright | A1.16  |
-| `projects`: setup, `dependencies`    | A session fixture, `shared_customer`    | pytest            | A1.12  |
-| `devices["Desktop Chrome"]`          | `--device` in `addopts`                 | pytest-playwright | A1.13  |
-| A project per browser                | `--browser`, once per browser           | pytest-playwright | A1.13  |
-| `process.loadEnvFile(".env")`        | `load_dotenv(".env")` in `conftest.py`  | python-dotenv     | A1.13  |
-| `process.env.NAME`                   | `os.environ.get("NAME")`                | Python, `os`      | A1.13  |
+| In shoplab-suite                     | In shoplab-suite-py                      | Who does it       | Lesson |
+| ------------------------------------ | ---------------------------------------- | ----------------- | ------ |
+| `testDir: "./tests"`                 | `testpaths` in `pyproject.toml`          | pytest            | A1.13  |
+| A typo in the config fails `tsc`     | `strict = true` in `pyproject.toml`      | pytest            | A1.13  |
+| `fullyParallel`, workers             | `-n`                                     | pytest-xdist      | A1.17  |
+| `timeout` (each test's deadline)     | `timeout = "30"` in `pyproject.toml`     | pytest-timeout    | A1.8   |
+| `retries: 0`                         | Nothing: pytest never retries            | pytest            | A1.1   |
+| `expect: { timeout }`                | `expect.set_options` in `conftest.py`    | Playwright        | A1.8   |
+| `reporter: list`                     | pytest's own lines, `-v`                 | pytest            | A1.4   |
+| `reporter: html`                     | `--html`                                 | pytest-html       | A1.18  |
+| `baseURL`                            | `base_url` in `pyproject.toml`           | pytest-playwright | A1.13  |
+| `process.env.SHOPLAB_URL`            | `PYTEST_BASE_URL`, `--base-url`          | pytest-playwright | A1.13  |
+| `locale: "en-US"`                    | `browser_context_args` in `conftest.py`  | pytest-playwright | A1.7   |
+| `actionTimeout`, `navigationTimeout` | A `context` fixture in `conftest.py`     | Playwright        | A1.8   |
+| `screenshot`, `trace`                | `--screenshot`, `--tracing` in `addopts` | pytest-playwright | A1.16  |
+| `video: "retain-on-failure"`         | `--video retain-on-failure`, for one run | pytest-playwright | A1.16  |
+| `outputDir`, emptied every run       | `--output`, emptied every run            | pytest-playwright | A1.16  |
+| `projects`: setup, `dependencies`    | A session fixture, `shared_customer`     | pytest            | A1.12  |
+| `devices["Desktop Chrome"]`          | `--device` in `addopts`                  | pytest-playwright | A1.13  |
+| A project per browser                | `--browser`, once per browser            | pytest-playwright | A1.13  |
+| `process.loadEnvFile(".env")`        | `load_dotenv(".env")` in `conftest.py`   | python-dotenv     | A1.13  |
+| `process.env.NAME`                   | `os.environ.get("NAME")`                 | Python, `os`      | A1.13  |
 
 ## Commands
 
@@ -103,6 +106,7 @@ each row into this suite.
 | `--debug` turns off the deadline    | `--timeout 0`, beside `PWDEBUG=1`           | pytest-timeout          | A1.8         |
 | Exit code 1 for any red run         | Exit codes 0 to 6, one per reason           | pytest                  | A1.4         |
 | `--repeat-each=2`                   | `--count=2`                                 | pytest-repeat           | A1.16        |
+| `--last-failed`                     | `--lf`                                      | pytest                  | A1.16        |
 | `npx playwright codegen`            | `playwright codegen --target python-pytest` | Playwright              | A1.6         |
 | Follow the `import` of a fixture    | `--fixtures`, `--fixtures-per-test`         | pytest                  | A1.7         |
 | `console.log` shows in the output   | `-s`, to see what tests print               | pytest                  | A1.7         |

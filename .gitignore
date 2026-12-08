@@ -6,3 +6,6 @@ __pycache__/
 playwright/.auth/
 # Your own settings: they may hold a password
 .env
+# What a failed test keeps: screenshots and traces. A trace holds the
+# cookies the test sent, so it never goes into Git.
+test-results/
