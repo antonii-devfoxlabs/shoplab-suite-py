@@ -26,8 +26,8 @@ strict = true
 # fullyParallel in its config (lesson 10.5): auto starts a worker per
 # logical core, and -n 0 in a command turns them off (lesson A1.17).
 # Every run writes an HTML report to report/, as the html reporter of
-# its config (lesson 10.4). Not into test-results/: every worker empties
-# that folder when it starts (lesson A1.18).
+# its config (lesson 10.4). Not into test-results/: pytest-playwright
+# deletes that folder at each worker's first test (lesson A1.18).
 addopts = [
     "--device",
     "Desktop Chrome",
