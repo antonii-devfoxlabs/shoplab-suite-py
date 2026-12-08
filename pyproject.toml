@@ -72,5 +72,5 @@ strict = true
 plugins = ["pydantic.mypy"]
 # Beyond strict: no Any written by hand, as no-explicit-any (lesson 8.6)
 disallow_any_explicit = true
-# Beyond strict: no if on an object that is always true, such as a Locator
+# Beyond strict: no if whose test is always true
 enable_error_code = ["truthy-bool"]
