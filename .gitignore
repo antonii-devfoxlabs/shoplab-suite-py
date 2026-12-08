@@ -9,3 +9,5 @@ playwright/.auth/
 # What a failed test keeps: screenshots and traces. A trace holds the
 # cookies the test sent, so it never goes into Git.
 test-results/
+# The HTML report of the last run (lesson A1.18)
+report/

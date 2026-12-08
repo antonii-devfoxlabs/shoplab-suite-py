@@ -1,0 +1,67 @@
+# Runs the suite on GitHub after every push to the main branch and to
+# every pull request, so each change shows its result before the merge,
+# and once every night, to catch a change in the shop itself. The same
+# road as the TypeScript suite's workflow (Module 10, lesson A1.18).
+name: Tests
+
+on:
+  push:
+    branches: [main, my-suite]
+  pull_request:
+  schedule:
+    # 02:30 UTC every day. Off the hour: GitHub is busiest at the hour
+    - cron: "30 2 * * *"
+  # A Run workflow button on the Actions tab, to run it by hand
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the suite's code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        # This action has no @v10 tag: name a whole version
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install Python and the packages
+        # Exactly what uv.lock names; stops if uv.lock is out of date
+        run: uv sync --locked
+
+      - name: Install the browser
+        run: uv run playwright install --with-deps chromium
+
+      - name: Run the smoke tests
+        # The shop's main road first: if it is broken, the run stops
+        # here, before the whole suite runs
+        run: uv run pytest -m smoke
+        env:
+          SHOPLAB_ALLOW_SIGN_UP: ${{ vars.SHOPLAB_ALLOW_SIGN_UP }}
+
+      - name: Check the code and run the tests
+        # The four checks of the README, one per line. The step stops at
+        # the first line that fails.
+        run: |
+          uv run ruff check
+          uv run ruff format --check
+          uv run mypy .
+          uv run pytest
+        env:
+          # Empty unless the repository sets it to yes: then the tests
+          # that sign up a customer run here too
+          SHOPLAB_ALLOW_SIGN_UP: ${{ vars.SHOPLAB_ALLOW_SIGN_UP }}
+
+      - name: Keep the report and the evidence
+        # Also after a red step: a red run is when you need it most
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pytest-report
+          # Both folders in one artifact, so the report's links to the
+          # traces still work after you unpack it
+          path: |
+            report/
+            test-results/
+          retention-days: 30

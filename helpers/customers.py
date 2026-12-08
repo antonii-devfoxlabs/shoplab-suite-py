@@ -1,6 +1,7 @@
 import os
 import uuid
 
+import pytest
 from playwright.sync_api import APIRequestContext
 
 # The password of every customer the suite signs up. A test that signs
@@ -19,9 +20,22 @@ WORKER_ID = os.environ.get("PYTEST_XDIST_WORKER", "master")
 CUSTOMER_FILE = f"playwright/.auth/customer-{WORKER_ID}.json"
 
 
-# A new invented customer, with an email no other test has used. The
-# email is made inside the function, so every call gets a new one.
+# A CI server signs nobody up unless its repository says it may. It
+# runs on every push, and each run would leave a new customer on a shop
+# other learners share (lessons 10.2 and A1.18).
+def skip_sign_up_on_ci_unless_allowed() -> None:
+    allowed = os.environ.get("SHOPLAB_ALLOW_SIGN_UP") == "yes"
+    if os.environ.get("CI") and not allowed:
+        pytest.skip(
+            "signs up a customer; on CI only when SHOPLAB_ALLOW_SIGN_UP "
+            "is yes",
+        )
+
+
+# A new invented customer, with an email no other test has used. Every
+# test that signs up starts here, so on CI it is skipped here too.
 def new_customer() -> dict[str, str]:
+    skip_sign_up_on_ci_unless_allowed()
     return {
         "firstName": "Ana",
         "lastName": "Lopez",

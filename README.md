@@ -23,7 +23,8 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `conftest.py`                                 | For every test: settings from `.env`, English pages, deadlines, API requests, the shared customer's sign-in |
 | `uv.lock`                                     | The exact version of every package, written by uv                                                           |
 | `.python-version`                             | The Python the suite runs on: 3.14                                                                          |
-| `.gitignore`                                  | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`                 |
+| `.gitignore`                                  | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`, `report/`      |
+| `.github/workflows/tests.yml`                 | Runs the suite on GitHub on every push and pull request, and every night (A1.18)                            |
 | `.env.example`                                | The settings the suite reads, with no values: copy it to `.env`                                             |
 | `tests/ui/test_cart.py`                       | The cart badge, its lines, and a cart that cannot load                                                      |
 | `tests/ui/test_header.py`                     | Catalogue in the header leads from the cart to it                                                           |
@@ -83,7 +84,10 @@ keep a screenshot and a trace in `test-results/`, has the cart helper put
 the shop's answer in its failure, and adds pytest-repeat, which runs a
 test many times in a row. Lesson A1.17 adds pytest-xdist, which runs
 the tests on several workers at once, and gives each worker a login
-file of its own.
+file of its own. Lesson A1.18 runs the suite on GitHub on every push,
+every pull request and every night: the smoke tests first, then the
+four checks. It keeps an HTML report and the evidence of every run, and
+skips the tests that sign up a customer there.
 
 ## Run it
 
@@ -123,6 +127,17 @@ A failed test leaves a screenshot of its last page and a trace in
 `test-results/`, in a folder named after the test. Every run empties
 that folder first. Open a trace with
 `uv run playwright show-trace <path to trace.zip>`.
+
+Every run also writes an HTML report, `report/index.html`: every test
+with its verdict, and for a failed test its error, its screenshot and a
+link to its trace. Open it in your browser.
+
+GitHub runs the same four checks on every push to the main branch and
+to every pull request, as `.github/workflows/tests.yml` says, with the
+smoke tests (`uv run pytest -m smoke`) first. It keeps `report/` and
+`test-results/` as one artifact, `pytest-report`, for 30 days. There
+it skips the tests that sign up a customer, unless the repository's
+variable `SHOPLAB_ALLOW_SIGN_UP` is `yes`.
 
 The suite tests build 1.0 on the web. To test another copy of the
 shop, or to sign in to an account that already exists, copy
