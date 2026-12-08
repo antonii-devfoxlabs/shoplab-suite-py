@@ -19,7 +19,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `README.md`                                   | This file                                                                                                   |
 | `docs/runner-map.md`                          | Each job of Playwright Test, and who does it here (A1.1)                                                    |
-| `pyproject.toml`                              | The project: its packages, and pytest's settings                                                            |
+| `pyproject.toml`                              | The project: its packages, and the settings of pytest, Ruff and mypy                                        |
 | `conftest.py`                                 | For every test: settings from `.env`, English pages, deadlines, API requests, the shared customer's sign-in |
 | `uv.lock`                                     | The exact version of every package, written by uv                                                           |
 | `.python-version`                             | The Python the suite runs on: 3.14                                                                          |
@@ -34,6 +34,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/ui/test_account.py`                    | Signed-in pages: the account and the orders, as the shared customer                                         |
 | `tests/ui/test_checkout.py`                   | The checkout form, per new customer: an order, each empty field                                             |
 | `tests/ui/test_sign_up.py`                    | A new customer signs up through the form                                                                    |
+| `tests/test_code_rules.py`                    | Read the suite's code: no fixed sleep, no pause, no comment that silences a check                           |
 | `tests/api/test_catalogue.py`                 | The products API: search, with no browser                                                                   |
 | `tests/api/test_cart.py`                      | The cart API: add, change, remove; out of stock; its shape                                                  |
 | `tests/api/test_orders.py`                    | The orders API, and the phone rule at checkout, per new customer                                            |
@@ -74,7 +75,10 @@ account that already exists when the settings name one. Lesson A1.14
 moves what the page tests know about a page into page objects and
 component objects, hands them to the tests through fixtures in
 `tests/ui/conftest.py`, translates the cart quantity tests, and has
-pytest explain a failed assert inside a helper.
+pytest explain a failed assert inside a helper. Lesson A1.15 has
+Ruff and mypy read the code before the tests run, with the settings in
+`pyproject.toml`, and gives the TypeScript suite's other lint rules a
+home in `tests/test_code_rules.py`.
 
 ## Run it
 
@@ -88,6 +92,22 @@ uv run pytest
 
 On Linux, the first command is
 `uv run playwright install --with-deps chromium`.
+
+Before you ask anyone to review a change, run the checks that read the
+code, in this order. Each one must pass before the next:
+
+```bash
+uv run ruff check
+uv run ruff format --check
+uv run mypy .
+uv run pytest
+```
+
+`uv run ruff check` runs the linter, and `uv run ruff format` lays every
+file out the one way `pyproject.toml` sets. `uv run mypy .` checks the
+types. The last command runs the tests, and with them
+`tests/test_code_rules.py`, which refuses a fixed sleep, a
+`page.pause()` and a comment that silences Ruff or mypy.
 
 The suite tests build 1.0 on the web. To test another copy of the
 shop, or to sign in to an account that already exists, copy

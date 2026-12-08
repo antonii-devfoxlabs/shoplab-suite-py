@@ -109,3 +109,21 @@ each row into this suite.
 | `[setup]` first in every run        | `--setup-show`: `SETUP S shared_customer`   | pytest                  | A1.12        |
 | `npx playwright show-report`        | `playwright show-trace`, the HTML report    | Playwright, pytest-html | A1.16, A1.18 |
 | `SHOPLAB_URL=… npx playwright test` | `PYTEST_BASE_URL=… uv run pytest`           | pytest-playwright       | A1.13        |
+
+## The checks that read the code
+
+| In shoplab-suite                    | In shoplab-suite-py                                | Who does it | Lesson |
+| ----------------------------------- | -------------------------------------------------- | ----------- | ------ |
+| `npx tsc --noEmit`                  | `uv run mypy .`                                    | mypy        | A1.15  |
+| `"strict": true` in `tsconfig.json` | `strict = true` under `[tool.mypy]`                | mypy        | A1.15  |
+| `npm run lint`, oxlint              | `uv run ruff check`                                | Ruff        | A1.15  |
+| `npm run format`, Prettier          | `uv run ruff format`                               | Ruff        | A1.15  |
+| `prettier --check .`                | `uv run ruff format --check`                       | Ruff        | A1.15  |
+| `"printWidth": 78`                  | `line-length = 78` under `[tool.ruff]`             | Ruff        | A1.15  |
+| `npm run check`                     | The four commands in the README, in order          | You         | A1.15  |
+| `no-floating-promises`              | Nothing to await; a step nobody calls is `B018`    | Ruff        | A1.15  |
+| `no-unsafe-return`                  | `warn_return_any`, part of `strict`                | mypy        | A1.15  |
+| `no-explicit-any`                   | `disallow_any_explicit = true`                     | mypy        | A1.15  |
+| `setTimeout`                        | `time.sleep`, a banned call (`TID251`)             | Ruff        | A1.15  |
+| `waitForTimeout`, `pause`           | `tests/test_code_rules.py`                         | pytest      | A1.15  |
+| `ban-ts-comment`                    | `tests/test_code_rules.py`: `type: ignore`, `noqa` | pytest      | A1.15  |

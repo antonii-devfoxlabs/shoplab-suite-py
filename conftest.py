@@ -1,6 +1,5 @@
 import os
 from collections.abc import Iterator
-from typing import Any
 
 import pytest
 from dotenv import load_dotenv
@@ -24,8 +23,8 @@ expect.set_options(timeout=5_000)
 
 @pytest.fixture(scope="session")
 def browser_context_args(
-    browser_context_args: dict[str, Any],
-) -> dict[str, Any]:
+    browser_context_args: dict[str, object],
+) -> dict[str, object]:
     # Every page in one language, whatever the computer speaks, as
     # locale: "en-US" in the TypeScript suite's config (lesson 4.8)
     return {**browser_context_args, "locale": "en-US"}
