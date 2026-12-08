@@ -2,5 +2,5 @@
 .venv/
 # Made by Python and pytest on every run
 __pycache__/
-# The saved sign-in of the shared customer: it holds a session key
+# The saved sign-in of the shared customer: it holds a session cookie
 playwright/.auth/

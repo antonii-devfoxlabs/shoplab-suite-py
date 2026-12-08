@@ -48,10 +48,10 @@ def api_request(
 
 @pytest.fixture(scope="session")
 def shared_customer(playwright: Playwright, base_url: str) -> None:
-    # Once per run: sign up one invented customer and save the signed-in
-    # state to the file, as tests/auth.setup.ts in the TypeScript suite
-    # (lesson 7.5). A session fixture cannot ask for api_request, which
-    # is made for each test, so it makes a request context of its own.
+    # Once per run: sign up one invented customer. Save the signed-in
+    # state to the file, like tests/auth.setup.ts (lesson 7.5). A session
+    # fixture cannot ask for api_request: it is made for each test. So
+    # this fixture makes a request context of its own.
     request_context = playwright.request.new_context(base_url=base_url)
     sign_up_customer(request_context)
     request_context.storage_state(path=CUSTOMER_FILE)
