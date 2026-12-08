@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "pydantic==2.14.4",
+    "pytest-html==4.2.0",
     "pytest-playwright==0.10.0",
     "pytest-timeout==2.4.0",
     "pytest-xdist==3.8.0",
@@ -24,6 +25,9 @@ strict = true
 # passes leaves nothing. Workers take the tests one at a time, as
 # fullyParallel in its config (lesson 10.5): auto starts a worker per
 # logical core, and -n 0 in a command turns them off (lesson A1.17).
+# Every run writes an HTML report to report/, as the html reporter of
+# its config (lesson 10.4). Not into test-results/: every worker empties
+# that folder when it starts (lesson A1.18).
 addopts = [
     "--device",
     "Desktop Chrome",
@@ -33,6 +37,9 @@ addopts = [
     "retain-on-failure",
     "-n",
     "auto",
+    "--html",
+    "report/index.html",
+    "--self-contained-html",
 ]
 # The shop to test when neither --base-url nor PYTEST_BASE_URL names
 # one: build 1.0 on the web, as baseURL in the TypeScript suite's config
