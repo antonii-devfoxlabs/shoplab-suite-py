@@ -53,10 +53,11 @@ def api_request(
 
 @pytest.fixture(scope="session")
 def shared_customer(playwright: Playwright, base_url: str) -> None:
-    # Once per run: sign in the shared customer. Save the signed-in state
-    # to the file, like tests/auth.setup.ts (lessons 7.5 and 7.7). A
-    # session fixture cannot ask for api_request: it is made for each
-    # test. So this fixture makes a request context of its own.
+    # Once per worker: sign in the shared customer, and save the
+    # signed-in state to the worker's file, like tests/auth.setup.ts
+    # (lessons 7.5, 7.7 and A1.17). A session fixture cannot ask for
+    # api_request: it is made for each test. So this fixture makes a
+    # request context of its own.
     request_context = playwright.request.new_context(base_url=base_url)
     email = os.environ.get("SHOPLAB_CUSTOMER_EMAIL")
     if email:
