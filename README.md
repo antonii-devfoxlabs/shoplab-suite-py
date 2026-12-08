@@ -19,6 +19,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `README.md`                                   | This file                                                                                                   |
 | `docs/runner-map.md`                          | Each job of Playwright Test, and who does it here (A1.1)                                                    |
+| `docs/level-1-checklist.md`                   | The whole suite against Level 1's promise (A1.18)                                                           |
 | `pyproject.toml`                              | The project: its packages, and the settings of pytest, Ruff and mypy                                        |
 | `conftest.py`                                 | For every test: settings from `.env`, English pages, deadlines, API requests, the shared customer's sign-in |
 | `uv.lock`                                     | The exact version of every package, written by uv                                                           |
@@ -87,7 +88,9 @@ the tests on several workers at once, and gives each worker a login
 file of its own. Lesson A1.18 runs the suite on GitHub on every push,
 every pull request and every night: the smoke tests first, then the
 four checks. It keeps an HTML report and the evidence of every run, and
-skips the tests that sign up a customer there.
+skips the tests that sign up a customer there. It also adds
+`docs/level-1-checklist.md`, the level's checklist with pytest's
+evidence, and Part 1 ends.
 
 ## Run it
 
@@ -138,6 +141,9 @@ smoke tests (`uv run pytest -m smoke`) first. It keeps `report/` and
 `test-results/` as one artifact, `pytest-report`, for 30 days. There
 it skips the tests that sign up a customer, unless the repository's
 variable `SHOPLAB_ALLOW_SIGN_UP` is `yes`.
+
+Once in a while, and before you call the suite done, read the whole
+suite against `docs/level-1-checklist.md` (lesson A1.18).
 
 The suite tests build 1.0 on the web. To test another copy of the
 shop, or to sign in to an account that already exists, copy
