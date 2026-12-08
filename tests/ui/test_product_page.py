@@ -1,24 +1,34 @@
 import pytest
 from playwright.sync_api import BrowserContext, Page, expect
 
+from components.cart_table import CartTable
+from components.site_header import SiteHeader
+from pages.catalogue_page import CataloguePage
+from pages.product_page import ProductPage
+
 
 @pytest.mark.sl4
-def test_choosing_3_desk_mats_makes_the_badge_say_3(page: Page) -> None:
+def test_choosing_3_desk_mats_makes_the_badge_say_3(
+    product_page: ProductPage,
+    header: SiteHeader,
+) -> None:
     # Arrange
-    page.goto("/products/11")
+    product_page.goto(11)
 
     # Act
-    page.get_by_label("Quantity").fill("3")
-    page.get_by_role("button", name="Add to Cart").click()
+    product_page.add_to_cart(3)
 
     # Assert
-    expect(page.get_by_label("items in the cart")).to_have_text("3")
+    expect(header.cart_count).to_have_text("3")
 
 
 @pytest.mark.sl4
-def test_adding_desk_mat_puts_one_line_in_the_cart(page: Page) -> None:
+def test_adding_desk_mat_puts_one_line_in_the_cart(
+    page: Page,
+    product_page: ProductPage,
+) -> None:
     # Arrange
-    page.goto("/products/11")
+    product_page.goto(11)
 
     # Act
     with page.expect_response(
@@ -27,34 +37,25 @@ def test_adding_desk_mat_puts_one_line_in_the_cart(page: Page) -> None:
             and "/api/v1/cart/items" in response.url
         )
     ) as add_answered:
-        page.get_by_label("Quantity").fill("1")
-        page.get_by_role("button", name="Add to Cart").click()
+        product_page.add_to_cart(1)
     add_response = add_answered.value
     page.goto("/cart")
 
     # Assert
     assert add_response.status == 201
-    desk_mat_rows = page.get_by_role("row").filter(has_text="Desk Mat")
-    expect(desk_mat_rows).to_have_count(1)
+    cart_table = CartTable(page)
+    expect(cart_table.row("Desk Mat")).to_have_count(1)
 
 
 def test_desk_mat_opens_in_a_new_tab(
-    page: Page,
+    catalogue: CataloguePage,
     context: BrowserContext,
 ) -> None:
-    # Arrange
-    page.goto("/catalogue")
-
     # Act
     with context.expect_page() as tab_opened:
-        (
-            page.get_by_role("listitem")
-            .filter(has_text="Desk Mat")
-            .get_by_role("link")
-            .click(modifiers=["ControlOrMeta"])
-        )
+        catalogue.product_link("Desk Mat").click(modifiers=["ControlOrMeta"])
     product_tab = tab_opened.value
 
     # Assert
-    heading = product_tab.get_by_role("heading", level=1)
-    expect(heading).to_have_text("Desk Mat")
+    product_in_tab = ProductPage(product_tab)
+    expect(product_in_tab.heading).to_have_text("Desk Mat")
