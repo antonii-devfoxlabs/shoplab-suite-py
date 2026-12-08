@@ -9,6 +9,8 @@ from playwright.sync_api import (
     expect,
 )
 
+from helpers.customers import CUSTOMER_FILE, sign_up_customer
+
 # Every retrying assertion keeps reading for 5 seconds, as
 # expect: { timeout: 5_000 } in the TypeScript suite's config (lesson 5.5)
 expect.set_options(timeout=5_000)
@@ -41,4 +43,16 @@ def api_request(
     # the request fixture of Playwright Test (lesson 6.2)
     request_context = playwright.request.new_context(base_url=base_url)
     yield request_context
+    request_context.dispose()
+
+
+@pytest.fixture(scope="session")
+def shared_customer(playwright: Playwright, base_url: str) -> None:
+    # Once per run: sign up one invented customer and save the signed-in
+    # state to the file, as tests/auth.setup.ts in the TypeScript suite
+    # (lesson 7.5). A session fixture cannot ask for api_request, which
+    # is made for each test, so it makes a request context of its own.
+    request_context = playwright.request.new_context(base_url=base_url)
+    sign_up_customer(request_context)
+    request_context.storage_state(path=CUSTOMER_FILE)
     request_context.dispose()

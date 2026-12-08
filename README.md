@@ -15,26 +15,29 @@ browser in both. Every test here passes on ShopLab build 1.0.
 
 ## What is here
 
-| Path                            | What                                                              |
-| ------------------------------- | ----------------------------------------------------------------- |
-| `README.md`                     | This file                                                         |
-| `docs/runner-map.md`            | Each job of Playwright Test, and who does it here (A1.1)          |
-| `pyproject.toml`                | The project: its packages, and pytest's settings                  |
-| `conftest.py`                   | For every test: English pages, each step's deadline, API requests |
-| `uv.lock`                       | The exact version of every package, written by uv                 |
-| `.python-version`               | The Python the suite runs on: 3.14                                |
-| `.gitignore`                    | What Git leaves out: `.venv/`, `__pycache__/`                     |
-| `tests/ui/test_cart.py`         | The cart badge, its lines, and a cart that cannot load            |
-| `tests/ui/test_header.py`       | Catalogue in the header leads from the cart to it                 |
-| `tests/ui/test_catalogue.py`    | The catalogue: search, categories, pages, cards, a failing shop   |
-| `tests/ui/test_product_page.py` | The product page: badge, cart line, new tab                       |
-| `tests/api/test_catalogue.py`   | The products API: search, with no browser                         |
-| `tests/api/test_cart.py`        | The cart API: add, change, remove; out of stock; its shape        |
-| `tests/api/test_orders.py`      | The orders API, and the phone rule at checkout, per new customer  |
-| `helpers/cart.py`               | A shared step: put a product in the cart through the API          |
-| `helpers/customers.py`          | New invented customers with unique emails; cancel their orders    |
-| `tests/**/__init__.py`          | Empty: two test files in two folders may share a name             |
-| `helpers/__init__.py`           | Empty: makes `helpers` a package the tests import from            |
+| Path                            | What                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------- |
+| `README.md`                     | This file                                                                             |
+| `docs/runner-map.md`            | Each job of Playwright Test, and who does it here (A1.1)                              |
+| `pyproject.toml`                | The project: its packages, and pytest's settings                                      |
+| `conftest.py`                   | For every test: English pages, deadlines, API requests, the shared customer's sign-in |
+| `uv.lock`                       | The exact version of every package, written by uv                                     |
+| `.python-version`               | The Python the suite runs on: 3.14                                                    |
+| `.gitignore`                    | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`                    |
+| `tests/ui/test_cart.py`         | The cart badge, its lines, and a cart that cannot load                                |
+| `tests/ui/test_header.py`       | Catalogue in the header leads from the cart to it                                     |
+| `tests/ui/test_catalogue.py`    | The catalogue: search, categories, pages, cards, a failing shop                       |
+| `tests/ui/test_product_page.py` | The product page: badge, cart line, new tab                                           |
+| `tests/ui/test_account.py`      | Signed-in pages: the account and the orders, as the shared customer                   |
+| `tests/ui/test_checkout.py`     | The checkout form, per new customer: an order, each empty field                       |
+| `tests/ui/test_sign_up.py`      | A new customer signs up through the form                                              |
+| `tests/api/test_catalogue.py`   | The products API: search, with no browser                                             |
+| `tests/api/test_cart.py`        | The cart API: add, change, remove; out of stock; its shape                            |
+| `tests/api/test_orders.py`      | The orders API, and the phone rule at checkout, per new customer                      |
+| `helpers/cart.py`               | A shared step: put a product in the cart through the API                              |
+| `helpers/customers.py`          | New invented customers with unique emails; cancel their orders                        |
+| `tests/**/__init__.py`          | Empty: two test files in two folders may share a name                                 |
+| `helpers/__init__.py`           | Empty: makes `helpers` a package the tests import from                                |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
 Level 1 Suite in Python". Lesson A1.1 starts it with the map in
@@ -53,6 +56,9 @@ own and a Pydantic model of the cart's shape, and the cart test that
 puts its products in through the API. Lesson A1.11 groups the tests in
 classes, marks each with its story, and translates the orders tests,
 with a new customer per test and one test case per phone number.
+Lesson A1.12 signs up one shared customer once per run, saves the
+signed-in state to `playwright/.auth/`, and translates the tests that
+start from it, the checkout tests and the sign-up test.
 
 ## Run it
 
