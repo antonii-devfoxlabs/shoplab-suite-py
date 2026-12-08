@@ -14,44 +14,46 @@ each row into this suite.
 
 ## The test files
 
-| In shoplab-suite                           | In shoplab-suite-py                                   | Who does it          | Lesson      |
-| ------------------------------------------ | ----------------------------------------------------- | -------------------- | ----------- |
-| `npx playwright test`                      | `uv run pytest`                                       | pytest               | A1.2        |
-| Files `tests/**/*.spec.ts`                 | Files `test_*.py`, functions `test_…`                 | pytest               | A1.2, A1.3  |
-| `test()`, `test.describe()`                | A function; a module or a class                       | pytest               | A1.3, A1.11 |
-| `async`, `await`                           | None: the sync API                                    | Playwright           | A1.3        |
-| `{ page }`, `{ context }`                  | Fixtures `page`, `context`, `browser`                 | pytest-playwright    | A1.3, A1.7  |
-| `{ request }`                              | `api_request`, a fixture in `conftest.py`             | You, with Playwright | A1.10       |
-| `page.request`                             | `page.request`                                        | Playwright           | A1.10       |
-| `request.post(url, { data })`              | `api_request.post(url, data=…)`                       | Playwright           | A1.10       |
-| `await response.json()`, an object         | `response.json()`, a dictionary                       | Playwright           | A1.10       |
-| `response.headers()`                       | `response.headers`, without brackets                  | Playwright           | A1.10       |
-| A shape with `expect.any(Number)`          | A Pydantic model, `model_validate`                    | Pydantic             | A1.10       |
-| A helper, `helpers/cart.ts`                | A function in `helpers/cart.py`                       | Python               | A1.10       |
-| Your fixtures, `fixtures/shop.ts`          | `@pytest.fixture` in `conftest.py`                    | pytest               | A1.7, A1.14 |
-| `test.beforeEach`, `afterEach`             | A fixture with `autouse=True`, `yield`                | pytest               | A1.7        |
-| Fixture scope `"worker"`                   | `scope="session"`                                     | pytest               | A1.7        |
-| `expect(locator)`, page, response          | `expect(…)`                                           | Playwright           | A1.5        |
-| `expect(value).toBe(…)`                    | `assert`                                              | pytest               | A1.5        |
-| `expect.poll(…)`                           | A loop: read, pause, read again                       | You, with Playwright | A1.5        |
-| `test.setTimeout(60_000)`, `test.slow()`   | `@pytest.mark.timeout(60)` on the test                | pytest-timeout       | A1.8        |
-| `{ timeout: 10_000 }` on one step          | `timeout=10_000` on one step                          | Playwright           | A1.8        |
-| `tag: "@SL-4"`, `--grep`                   | Markers, `-m`                                         | pytest               | A1.11       |
-| A tag on a whole `describe`                | A marker on the class, or `pytestmark` in the module  | pytest               | A1.11       |
-| `for (const phoneCase of …)`, a test each  | `@pytest.mark.parametrize`, `pytest.param(…, id=…)`   | pytest               | A1.11       |
-| `crypto.randomUUID()`                      | `uuid.uuid4()`                                        | Python, `uuid`       | A1.11       |
-| `test.extend` in one spec file             | A fixture in that test module                         | pytest               | A1.11       |
-| `test.only`, `--forbid-only`               | No `only`: name the test to run                       | pytest               | A1.4        |
-| `getByRole(…, { name, exact })`            | `get_by_role(…, name=…, exact=True)`                  | Playwright           | A1.6        |
-| `.first()`, `.last()`                      | `.first`, `.last`, without brackets                   | Playwright           | A1.6        |
-| `/\d+$/i`, a pattern                       | `re.compile(r"…", re.IGNORECASE)`                     | Python, `re`         | A1.6        |
-| `page.waitForResponse(…)`, then `await` it | `with page.expect_response(…) as …:` around the step  | Playwright           | A1.9        |
-| `context.waitForEvent("page")`, `"popup"`  | `context.expect_page()`, `page.expect_popup()`        | Playwright           | A1.9        |
-| `page.on("dialog", async (dialog) => …)`   | `page.on("dialog", …)` with a plain function          | Playwright           | A1.9        |
-| `response.status()`, `dialog.message()`    | `response.status`, `dialog.message`, without brackets | Playwright           | A1.9        |
-| `route.fulfill({ status: 500 })`           | `route.fulfill(status=500)`                           | Playwright           | A1.9        |
-| `route.continue()`, `route.abort()`        | `route.continue_()`, `route.abort()`                  | Playwright           | A1.9        |
-| A promise the route handler awaits         | A handler that waits until a flag is set              | You, with Playwright | A1.9        |
+| In shoplab-suite                           | In shoplab-suite-py                                               | Who does it               | Lesson      |
+| ------------------------------------------ | ----------------------------------------------------------------- | ------------------------- | ----------- |
+| `npx playwright test`                      | `uv run pytest`                                                   | pytest                    | A1.2        |
+| Files `tests/**/*.spec.ts`                 | Files `test_*.py`, functions `test_…`                             | pytest                    | A1.2, A1.3  |
+| `test()`, `test.describe()`                | A function; a module or a class                                   | pytest                    | A1.3, A1.11 |
+| `async`, `await`                           | None: the sync API                                                | Playwright                | A1.3        |
+| `{ page }`, `{ context }`                  | Fixtures `page`, `context`, `browser`                             | pytest-playwright         | A1.3, A1.7  |
+| `{ request }`                              | `api_request`, a fixture in `conftest.py`                         | You, with Playwright      | A1.10       |
+| `page.request`                             | `page.request`                                                    | Playwright                | A1.10       |
+| `request.post(url, { data })`              | `api_request.post(url, data=…)`                                   | Playwright                | A1.10       |
+| `await response.json()`, an object         | `response.json()`, a dictionary                                   | Playwright                | A1.10       |
+| `response.headers()`                       | `response.headers`, without brackets                              | Playwright                | A1.10       |
+| A shape with `expect.any(Number)`          | A Pydantic model, `model_validate`                                | Pydantic                  | A1.10       |
+| A helper, `helpers/cart.ts`                | A function in `helpers/cart.py`                                   | Python                    | A1.10       |
+| Your fixtures, `fixtures/shop.ts`          | `@pytest.fixture` in `conftest.py`                                | pytest                    | A1.7, A1.14 |
+| `test.beforeEach`, `afterEach`             | A fixture with `autouse=True`, `yield`                            | pytest                    | A1.7        |
+| Fixture scope `"worker"`                   | `scope="session"`                                                 | pytest                    | A1.7        |
+| `expect(locator)`, page, response          | `expect(…)`                                                       | Playwright                | A1.5        |
+| `expect(value).toBe(…)`                    | `assert`                                                          | pytest                    | A1.5        |
+| `expect.poll(…)`                           | A loop: read, pause, read again                                   | You, with Playwright      | A1.5        |
+| `test.setTimeout(60_000)`, `test.slow()`   | `@pytest.mark.timeout(60)` on the test                            | pytest-timeout            | A1.8        |
+| `{ timeout: 10_000 }` on one step          | `timeout=10_000` on one step                                      | Playwright                | A1.8        |
+| `tag: "@SL-4"`, `--grep`                   | Markers, `-m`                                                     | pytest                    | A1.11       |
+| A tag on a whole `describe`                | A marker on the class, or `pytestmark` in the module              | pytest                    | A1.11       |
+| `for (const phoneCase of …)`, a test each  | `@pytest.mark.parametrize`, `pytest.param(…, id=…)`               | pytest                    | A1.11       |
+| `crypto.randomUUID()`                      | `uuid.uuid4()`                                                    | Python, `uuid`            | A1.11       |
+| `test.extend` in one spec file             | A fixture in that test module                                     | pytest                    | A1.11       |
+| `test.use({ storageState })` in a file     | `pytestmark`: the `browser_context_args` marker and `usefixtures` | pytest-playwright, pytest | A1.12       |
+| `request.storageState({ path })`           | `storage_state(path=…)`                                           | Playwright                | A1.12       |
+| `test.only`, `--forbid-only`               | No `only`: name the test to run                                   | pytest                    | A1.4        |
+| `getByRole(…, { name, exact })`            | `get_by_role(…, name=…, exact=True)`                              | Playwright                | A1.6        |
+| `.first()`, `.last()`                      | `.first`, `.last`, without brackets                               | Playwright                | A1.6        |
+| `/\d+$/i`, a pattern                       | `re.compile(r"…", re.IGNORECASE)`                                 | Python, `re`              | A1.6        |
+| `page.waitForResponse(…)`, then `await` it | `with page.expect_response(…) as …:` around the step              | Playwright                | A1.9        |
+| `context.waitForEvent("page")`, `"popup"`  | `context.expect_page()`, `page.expect_popup()`                    | Playwright                | A1.9        |
+| `page.on("dialog", async (dialog) => …)`   | `page.on("dialog", …)` with a plain function                      | Playwright                | A1.9        |
+| `response.status()`, `dialog.message()`    | `response.status`, `dialog.message`, without brackets             | Playwright                | A1.9        |
+| `route.fulfill({ status: 500 })`           | `route.fulfill(status=500)`                                       | Playwright                | A1.9        |
+| `route.continue()`, `route.abort()`        | `route.continue_()`, `route.abort()`                              | Playwright                | A1.9        |
+| A promise the route handler awaits         | A handler that waits until a flag is set                          | You, with Playwright      | A1.9        |
 
 ## `playwright.config.ts`
 
@@ -68,7 +70,7 @@ each row into this suite.
 | `locale: "en-US"`                    | `browser_context_args` in `conftest.py` | pytest-playwright | A1.7   |
 | `actionTimeout`, `navigationTimeout` | A `context` fixture in `conftest.py`    | Playwright        | A1.8   |
 | `screenshot`, `trace`                | `--screenshot`, `--tracing`             | pytest-playwright | A1.16  |
-| `projects`: setup, `dependencies`    | A session fixture                       | pytest            | A1.12  |
+| `projects`: setup, `dependencies`    | A session fixture, `shared_customer`    | pytest            | A1.12  |
 | `devices["Desktop Chrome"]`          | `--browser`, `--device`                 | pytest-playwright | A1.13  |
 | `.env`, read by the config           | Read in Python, from the environment    | You               | A1.13  |
 
@@ -93,4 +95,5 @@ each row into this suite.
 | `npx playwright codegen`           | `playwright codegen --target python-pytest` | Playwright              | A1.6         |
 | Follow the `import` of a fixture   | `--fixtures`, `--fixtures-per-test`         | pytest                  | A1.7         |
 | `console.log` shows in the output  | `-s`, to see what tests print               | pytest                  | A1.7         |
+| `[setup]` first in every run       | `--setup-show`: `SETUP S shared_customer`   | pytest                  | A1.12        |
 | `npx playwright show-report`       | `playwright show-trace`, the HTML report    | Playwright, pytest-html | A1.16, A1.18 |
