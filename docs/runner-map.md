@@ -65,29 +65,29 @@ each row into this suite.
 
 ## `playwright.config.ts`
 
-| In shoplab-suite                          | In shoplab-suite-py                                   | Who does it       | Lesson       |
-| ----------------------------------------- | ----------------------------------------------------- | ----------------- | ------------ |
-| `testDir: "./tests"`                      | `testpaths` in `pyproject.toml`                       | pytest            | A1.13        |
-| A typo in the config fails `tsc`          | `strict = true` in `pyproject.toml`                   | pytest            | A1.13        |
-| `workers`, unset: half the logical cores  | `-n auto` in `addopts`: a worker per logical core     | pytest-xdist      | A1.17        |
-| `fullyParallel: true`, one test at a time | `--dist load`, the default of `-n`                    | pytest-xdist      | A1.17        |
-| `timeout` (each test's deadline)          | `timeout = "30"` in `pyproject.toml`                  | pytest-timeout    | A1.8         |
-| `retries: 0`                              | Nothing: pytest never retries                         | pytest            | A1.1         |
-| `expect: { timeout }`                     | `expect.set_options` in `conftest.py`                 | Playwright        | A1.8         |
-| `reporter: list`                          | pytest's own lines, `-v`                              | pytest            | A1.4         |
-| `reporter: html`                          | `--html`                                              | pytest-html       | A1.18        |
-| `baseURL`                                 | `base_url` in `pyproject.toml`                        | pytest-playwright | A1.13        |
-| `process.env.SHOPLAB_URL`                 | `PYTEST_BASE_URL`, `--base-url`                       | pytest-playwright | A1.13        |
-| `locale: "en-US"`                         | `browser_context_args` in `conftest.py`               | pytest-playwright | A1.7         |
-| `actionTimeout`, `navigationTimeout`      | A `context` fixture in `conftest.py`                  | Playwright        | A1.8         |
-| `screenshot`, `trace`                     | `--screenshot`, `--tracing` in `addopts`              | pytest-playwright | A1.16        |
-| `video: "retain-on-failure"`              | `--video retain-on-failure`, for one run              | pytest-playwright | A1.16        |
-| `outputDir`, emptied every run            | `--output`, emptied every run                         | pytest-playwright | A1.16        |
-| `projects`: setup, `dependencies`         | A session fixture, `shared_customer`: once per worker | pytest            | A1.12, A1.17 |
-| `devices["Desktop Chrome"]`               | `--device` in `addopts`                               | pytest-playwright | A1.13        |
-| A project per browser                     | `--browser`, once per browser                         | pytest-playwright | A1.13        |
-| `process.loadEnvFile(".env")`             | `load_dotenv(".env")` in `conftest.py`                | python-dotenv     | A1.13        |
-| `process.env.NAME`                        | `os.environ.get("NAME")`                              | Python, `os`      | A1.13        |
+| In shoplab-suite                          | In shoplab-suite-py                                           | Who does it       | Lesson       |
+| ----------------------------------------- | ------------------------------------------------------------- | ----------------- | ------------ |
+| `testDir: "./tests"`                      | `testpaths` in `pyproject.toml`                               | pytest            | A1.13        |
+| A typo in the config fails `tsc`          | `strict = true` in `pyproject.toml`                           | pytest            | A1.13        |
+| `workers`, unset: half the logical cores  | `-n auto` in `addopts`: a worker per logical core             | pytest-xdist      | A1.17        |
+| `fullyParallel: true`, one test at a time | `--dist load`, the default of `-n`                            | pytest-xdist      | A1.17        |
+| `timeout` (each test's deadline)          | `timeout = "30"` in `pyproject.toml`                          | pytest-timeout    | A1.8         |
+| `retries: 0`                              | Nothing: pytest never retries                                 | pytest            | A1.1         |
+| `expect: { timeout }`                     | `expect.set_options` in `conftest.py`                         | Playwright        | A1.8         |
+| `reporter: list`                          | pytest's own lines, `-v`                                      | pytest            | A1.4         |
+| `reporter: html`, `playwright-report/`    | `--html report/index.html --self-contained-html` in `addopts` | pytest-html       | A1.18        |
+| `baseURL`                                 | `base_url` in `pyproject.toml`                                | pytest-playwright | A1.13        |
+| `process.env.SHOPLAB_URL`                 | `PYTEST_BASE_URL`, `--base-url`                               | pytest-playwright | A1.13        |
+| `locale: "en-US"`                         | `browser_context_args` in `conftest.py`                       | pytest-playwright | A1.7         |
+| `actionTimeout`, `navigationTimeout`      | A `context` fixture in `conftest.py`                          | Playwright        | A1.8         |
+| `screenshot`, `trace`                     | `--screenshot`, `--tracing` in `addopts`                      | pytest-playwright | A1.16        |
+| `video: "retain-on-failure"`              | `--video retain-on-failure`, for one run                      | pytest-playwright | A1.16        |
+| `outputDir`, emptied every run            | `--output`, emptied every run                                 | pytest-playwright | A1.16        |
+| `projects`: setup, `dependencies`         | A session fixture, `shared_customer`: once per worker         | pytest            | A1.12, A1.17 |
+| `devices["Desktop Chrome"]`               | `--device` in `addopts`                                       | pytest-playwright | A1.13        |
+| A project per browser                     | `--browser`, once per browser                                 | pytest-playwright | A1.13        |
+| `process.loadEnvFile(".env")`             | `load_dotenv(".env")` in `conftest.py`                        | python-dotenv     | A1.13        |
+| `process.env.NAME`                        | `os.environ.get("NAME")`                                      | Python, `os`      | A1.13        |
 
 ## Commands
 
@@ -136,3 +136,15 @@ each row into this suite.
 | `setTimeout`                        | `time.sleep`, a banned call (`TID251`)             | Ruff        | A1.15  |
 | `waitForTimeout`, `pause`           | `tests/test_code_rules.py`                         | pytest      | A1.15  |
 | `ban-ts-comment`                    | `tests/test_code_rules.py`: `type: ignore`, `noqa` | pytest      | A1.15  |
+
+## The workflow, `.github/workflows/tests.yml`
+
+| In shoplab-suite                              | In shoplab-suite-py                                         | Who does it        | Lesson |
+| --------------------------------------------- | ----------------------------------------------------------- | ------------------ | ------ |
+| `actions/setup-node@v7`, `.nvmrc`             | `astral-sh/setup-uv@v10.4.2`; uv reads `.python-version`    | uv                 | A1.18  |
+| `npm ci`                                      | `uv sync --locked`                                          | uv                 | A1.18  |
+| `npx playwright install --with-deps chromium` | `uv run playwright install --with-deps chromium`            | Playwright         | A1.18  |
+| `npm run smoke`, `--grep @smoke`              | `uv run pytest -m smoke`                                    | pytest             | A1.18  |
+| `npm run check`                               | The four commands of the README, in one step                | Ruff, mypy, pytest | A1.18  |
+| `skipSignUpOnCiUnlessAllowed()`               | `skip_sign_up_on_ci_unless_allowed()`, `pytest.skip`        | pytest             | A1.18  |
+| The artifact `playwright-report`              | The artifact `pytest-report`: `report/` and `test-results/` | GitHub             | A1.18  |
