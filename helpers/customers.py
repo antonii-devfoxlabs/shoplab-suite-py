@@ -1,3 +1,4 @@
+import os
 import uuid
 
 from playwright.sync_api import APIRequestContext
@@ -6,9 +7,16 @@ from playwright.sync_api import APIRequestContext
 # in again reads it from here, so the copies always stay the same.
 CUSTOMER_PASSWORD = "practice-only"
 
+# The name of this worker of a parallel run: gw0, gw1 and so on.
+# pytest-xdist sets it before the worker imports this file (lesson A1.17).
+# A run with no workers has none, and calls itself master, as xdist does.
+WORKER_ID = os.environ.get("PYTEST_XDIST_WORKER", "master")
+
 # The shared customer's signed-in state is saved to this file, and the
 # signed-in tests read it. Git leaves it out: it holds a session cookie.
-CUSTOMER_FILE = "playwright/.auth/customer.json"
+# Each worker signs in a customer of its own, so each has a file of its
+# own: two workers never write the same file.
+CUSTOMER_FILE = f"playwright/.auth/customer-{WORKER_ID}.json"
 
 
 # A new invented customer, with an email no other test has used. The

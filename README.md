@@ -39,7 +39,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/api/test_cart.py`                      | The cart API: add, change, remove; out of stock; its shape                                                  |
 | `tests/api/test_orders.py`                    | The orders API, and the phone rule at checkout, per new customer                                            |
 | `helpers/cart.py`                             | A shared step: put a product in the cart through the API                                                    |
-| `helpers/customers.py`                        | New invented customers with unique emails; cancel their orders                                              |
+| `helpers/customers.py`                        | New invented customers, unique emails; cancel orders; a login file per worker                               |
 | `pages/catalogue_page.py`                     | A page object: the catalogue's parts, and what a shopper does there                                         |
 | `pages/product_page.py`                       | A page object: the product page's parts and its Add to Cart                                                 |
 | `components/site_header.py`                   | A component object: the header on every page, with the cart badge                                           |
@@ -81,7 +81,9 @@ Ruff and mypy read the code before the tests run, with the settings in
 home in `tests/test_code_rules.py`. Lesson A1.16 has every failed test
 keep a screenshot and a trace in `test-results/`, has the cart helper put
 the shop's answer in its failure, and adds pytest-repeat, which runs a
-test many times in a row.
+test many times in a row. Lesson A1.17 adds pytest-xdist, which runs
+the tests on several workers at once, and gives each worker a login
+file of its own.
 
 ## Run it
 
@@ -111,6 +113,11 @@ file out the one way `pyproject.toml` sets. `uv run mypy .` checks the
 types. The last command runs the tests, and with them
 `tests/test_code_rules.py`, which refuses a fixed sleep, a
 `page.pause()` and a comment that silences Ruff or mypy.
+
+Every run shares the tests out to workers, one per logical core of
+your computer (`-n auto` in `pyproject.toml`). To run without workers,
+for example to see what a test prints with `-s` or which fixtures run
+with `--setup-show`, add `-n 0`.
 
 A failed test leaves a screenshot of its last page and a trace in
 `test-results/`, in a folder named after the test. Every run empties

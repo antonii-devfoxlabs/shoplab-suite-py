@@ -6,6 +6,7 @@ dependencies = [
     "pydantic==2.14.4",
     "pytest-playwright==0.10.0",
     "pytest-timeout==2.4.0",
+    "pytest-xdist==3.8.0",
     "python-dotenv==1.2.4",
 ]
 
@@ -20,7 +21,9 @@ strict = true
 # Chrome, as devices["Desktop Chrome"] in the TypeScript suite's config.
 # A failed test keeps a screenshot of the last page and a trace of every
 # step, as screenshot and trace in its config (lesson 9.2). A test that
-# passes leaves nothing.
+# passes leaves nothing. Workers take the tests one at a time, as
+# fullyParallel in its config (lesson 10.5): auto starts a worker per
+# logical core, and -n 0 in a command turns them off (lesson A1.17).
 addopts = [
     "--device",
     "Desktop Chrome",
@@ -28,6 +31,8 @@ addopts = [
     "only-on-failure",
     "--tracing",
     "retain-on-failure",
+    "-n",
+    "auto",
 ]
 # The shop to test when neither --base-url nor PYTEST_BASE_URL names
 # one: build 1.0 on the web, as baseURL in the TypeScript suite's config
