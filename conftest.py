@@ -1,7 +1,9 @@
+import os
 from collections.abc import Iterator
 from typing import Any
 
 import pytest
+from dotenv import load_dotenv
 from playwright.sync_api import (
     APIRequestContext,
     BrowserContext,
@@ -10,6 +12,10 @@ from playwright.sync_api import (
 )
 
 from helpers.customers import CUSTOMER_FILE, sign_up_customer
+
+# Read the settings in .env, if there is one. A setting typed in the
+# terminal wins over the same one in the file.
+load_dotenv(".env")
 
 # Every retrying assertion keeps reading for 5 seconds, as
 # expect: { timeout: 5_000 } in the TypeScript suite's config (lesson 5.5)
@@ -48,11 +54,27 @@ def api_request(
 
 @pytest.fixture(scope="session")
 def shared_customer(playwright: Playwright, base_url: str) -> None:
-    # Once per run: sign up one invented customer. Save the signed-in
-    # state to the file, like tests/auth.setup.ts (lesson 7.5). A session
-    # fixture cannot ask for api_request: it is made for each test. So
-    # this fixture makes a request context of its own.
+    # Once per run: sign in the shared customer. Save the signed-in state
+    # to the file, like tests/auth.setup.ts (lessons 7.5 and 7.7). A
+    # session fixture cannot ask for api_request: it is made for each
+    # test. So this fixture makes a request context of its own.
     request_context = playwright.request.new_context(base_url=base_url)
-    sign_up_customer(request_context)
+    email = os.environ.get("SHOPLAB_CUSTOMER_EMAIL")
+    if email:
+        # An account that already exists: its password comes from the
+        # settings, never from the code
+        password = os.environ.get("SHOPLAB_CUSTOMER_PASSWORD")
+        if not password:
+            raise RuntimeError(
+                "SHOPLAB_CUSTOMER_PASSWORD is empty; see .env.example",
+            )
+        sign_in = request_context.post(
+            "/api/v1/auth/sign-in",
+            data={"email": email, "password": password},
+        )
+        assert sign_in.status == 200
+    else:
+        # No account in the settings: sign up a new invented customer
+        sign_up_customer(request_context)
     request_context.storage_state(path=CUSTOMER_FILE)
     request_context.dispose()
