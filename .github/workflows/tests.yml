@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Install uv
-        # This action has no @v10 tag: name a whole version
+        # Name a whole version: on 8 Dec 2026 this action had no @v10 tag
         uses: astral-sh/setup-uv@v10.4.2
 
       - name: Install Python and the packages
