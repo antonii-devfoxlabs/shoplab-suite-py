@@ -44,3 +44,33 @@ markers = [
     "sl9: story SL-9, On every page",
     "smoke: a few fast tests of the main road, run first (lesson 10.6)",
 ]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "ruff==0.17.6",
+]
+
+[tool.ruff]
+# Lines of 78 characters or less, as printWidth in the TypeScript suite's
+# .prettierrc.json. Ruff's linter and its formatter both read it.
+line-length = 78
+
+[tool.ruff.lint]
+# Ruff's default rules, and two more: every rule of pytest's style (PT),
+# and the banned calls below (TID251)
+extend-select = ["PT", "TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+# As setTimeout in the TypeScript suite's .oxlintrc.json (lesson 5.4)
+"time.sleep".msg = "A fixed sleep waits for time. Wait on a condition."
+
+[tool.mypy]
+# As "strict": true in the TypeScript suite's tsconfig.json
+strict = true
+# Pydantic's plugin tells mypy how a Pydantic model is built
+plugins = ["pydantic.mypy"]
+# Beyond strict: no Any written by hand, as no-explicit-any (lesson 8.6)
+disallow_any_explicit = true
+# Beyond strict: no if on an object that is always true, such as a Locator
+enable_error_code = ["truthy-bool"]
