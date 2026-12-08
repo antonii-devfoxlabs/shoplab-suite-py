@@ -10,8 +10,8 @@ from helpers.customers import cancel_open_orders, sign_up_customer
 pytestmark = pytest.mark.sl7
 
 
-# A new customer, signed in on the page: their email, and the page's own
-# request context, which shares the page's cookies
+# A new customer, signed in on the page. It holds their email and the
+# page's own request context, which shares the page's cookies.
 @dataclass
 class Customer:
     email: str

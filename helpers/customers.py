@@ -6,8 +6,8 @@ from playwright.sync_api import APIRequestContext
 # in again reads it from here, so the copies always stay the same.
 CUSTOMER_PASSWORD = "practice-only"
 
-# The file the shared customer's signed-in state is saved to, and the
-# signed-in tests read. Git leaves it out: it holds a session key.
+# The shared customer's signed-in state is saved to this file, and the
+# signed-in tests read it. Git leaves it out: it holds a session cookie.
 CUSTOMER_FILE = "playwright/.auth/customer.json"
 
 
