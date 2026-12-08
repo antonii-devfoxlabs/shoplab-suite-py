@@ -6,9 +6,22 @@ dependencies = [
     "pydantic==2.14.4",
     "pytest-playwright==0.10.0",
     "pytest-timeout==2.4.0",
+    "python-dotenv==1.2.4",
 ]
 
 [tool.pytest]
+# Look for tests in tests/ only, as testDir: "./tests" in the TypeScript
+# suite's config
+testpaths = ["tests"]
+# Stop the run on a setting or a marker that pytest does not know, where
+# it would only warn
+strict = true
+# Options pytest puts in front of every command: each page is a desktop
+# Chrome, as devices["Desktop Chrome"] in the TypeScript suite's config
+addopts = ["--device", "Desktop Chrome"]
+# The shop to test when neither --base-url nor PYTEST_BASE_URL names
+# one: build 1.0 on the web, as baseURL in the TypeScript suite's config
+base_url = "https://shoplab-beige.vercel.app"
 # pytest-playwright 0.10.0 warns about its own base_url fixture on every
 # run. The plugin has to fix it, not this suite, so hide this one warning.
 filterwarnings = [

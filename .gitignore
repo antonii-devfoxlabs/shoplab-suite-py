@@ -4,3 +4,5 @@
 __pycache__/
 # The saved sign-in of the shared customer: it holds a session cookie
 playwright/.auth/
+# Your own settings: they may hold a password
+.env
