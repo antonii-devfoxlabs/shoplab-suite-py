@@ -15,30 +15,37 @@ browser in both. Every test here passes on ShopLab build 1.0.
 
 ## What is here
 
-| Path                            | What                                                                                                        |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `README.md`                     | This file                                                                                                   |
-| `docs/runner-map.md`            | Each job of Playwright Test, and who does it here (A1.1)                                                    |
-| `pyproject.toml`                | The project: its packages, and pytest's settings                                                            |
-| `conftest.py`                   | For every test: settings from `.env`, English pages, deadlines, API requests, the shared customer's sign-in |
-| `uv.lock`                       | The exact version of every package, written by uv                                                           |
-| `.python-version`               | The Python the suite runs on: 3.14                                                                          |
-| `.gitignore`                    | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`                                  |
-| `.env.example`                  | The settings the suite reads, with no values: copy it to `.env`                                             |
-| `tests/ui/test_cart.py`         | The cart badge, its lines, and a cart that cannot load                                                      |
-| `tests/ui/test_header.py`       | Catalogue in the header leads from the cart to it                                                           |
-| `tests/ui/test_catalogue.py`    | The catalogue: search, categories, pages, cards, a failing shop                                             |
-| `tests/ui/test_product_page.py` | The product page: badge, cart line, new tab                                                                 |
-| `tests/ui/test_account.py`      | Signed-in pages: the account and the orders, as the shared customer                                         |
-| `tests/ui/test_checkout.py`     | The checkout form, per new customer: an order, each empty field                                             |
-| `tests/ui/test_sign_up.py`      | A new customer signs up through the form                                                                    |
-| `tests/api/test_catalogue.py`   | The products API: search, with no browser                                                                   |
-| `tests/api/test_cart.py`        | The cart API: add, change, remove; out of stock; its shape                                                  |
-| `tests/api/test_orders.py`      | The orders API, and the phone rule at checkout, per new customer                                            |
-| `helpers/cart.py`               | A shared step: put a product in the cart through the API                                                    |
-| `helpers/customers.py`          | New invented customers with unique emails; cancel their orders                                              |
-| `tests/**/__init__.py`          | Empty: two test files in two folders may share a name                                                       |
-| `helpers/__init__.py`           | Empty: makes `helpers` a package the tests import from                                                      |
+| Path                                          | What                                                                                                        |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `README.md`                                   | This file                                                                                                   |
+| `docs/runner-map.md`                          | Each job of Playwright Test, and who does it here (A1.1)                                                    |
+| `pyproject.toml`                              | The project: its packages, and pytest's settings                                                            |
+| `conftest.py`                                 | For every test: settings from `.env`, English pages, deadlines, API requests, the shared customer's sign-in |
+| `uv.lock`                                     | The exact version of every package, written by uv                                                           |
+| `.python-version`                             | The Python the suite runs on: 3.14                                                                          |
+| `.gitignore`                                  | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`                                  |
+| `.env.example`                                | The settings the suite reads, with no values: copy it to `.env`                                             |
+| `tests/ui/test_cart.py`                       | The cart badge, its lines, and a cart that cannot load                                                      |
+| `tests/ui/test_header.py`                     | Catalogue in the header leads from the cart to it                                                           |
+| `tests/ui/test_catalogue.py`                  | The catalogue: search, categories, pages, cards, a failing shop                                             |
+| `tests/ui/test_product_page.py`               | The product page: badge, cart line, new tab                                                                 |
+| `tests/ui/test_cart_quantity.py`              | The cart quantity: a new quantity, a new line total                                                         |
+| `tests/ui/conftest.py`                        | Fixtures for the page tests: the catalogue, the product page, the header                                    |
+| `tests/ui/test_account.py`                    | Signed-in pages: the account and the orders, as the shared customer                                         |
+| `tests/ui/test_checkout.py`                   | The checkout form, per new customer: an order, each empty field                                             |
+| `tests/ui/test_sign_up.py`                    | A new customer signs up through the form                                                                    |
+| `tests/api/test_catalogue.py`                 | The products API: search, with no browser                                                                   |
+| `tests/api/test_cart.py`                      | The cart API: add, change, remove; out of stock; its shape                                                  |
+| `tests/api/test_orders.py`                    | The orders API, and the phone rule at checkout, per new customer                                            |
+| `helpers/cart.py`                             | A shared step: put a product in the cart through the API                                                    |
+| `helpers/customers.py`                        | New invented customers with unique emails; cancel their orders                                              |
+| `pages/catalogue_page.py`                     | A page object: the catalogue's parts, and what a shopper does there                                         |
+| `pages/product_page.py`                       | A page object: the product page's parts and its Add to Cart                                                 |
+| `components/site_header.py`                   | A component object: the header on every page, with the cart badge                                           |
+| `components/cart_table.py`                    | A component object: the cart's table, one row per product                                                   |
+| `tests/**/__init__.py`                        | Empty: two test files in two folders may share a name                                                       |
+| `pages/__init__.py`, `components/__init__.py` | Empty: make `pages` and `components` packages the tests import from                                         |
+| `helpers/__init__.py`                         | Makes `helpers` a package, and has pytest explain its failed asserts                                        |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
 Level 1 Suite in Python". Lesson A1.1 starts it with the map in
@@ -63,7 +70,11 @@ start from it, the checkout tests and the sign-up test. Lesson A1.13
 fills pytest's table in `pyproject.toml`: where the tests are, strict
 mode, the options of every run, the shop to test and the device. It
 reads settings from the environment and from `.env`, and signs in to an
-account that already exists when the settings name one.
+account that already exists when the settings name one. Lesson A1.14
+moves what the page tests know about a page into page objects and
+component objects, hands them to the tests through fixtures in
+`tests/ui/conftest.py`, translates the cart quantity tests, and has
+pytest explain a failed assert inside a helper.
 
 ## Run it
 

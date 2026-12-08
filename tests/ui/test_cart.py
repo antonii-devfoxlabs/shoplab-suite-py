@@ -1,7 +1,9 @@
 import pytest
 from playwright.sync_api import Page, expect
 
+from components.cart_table import CartTable
 from helpers.cart import add_to_cart
+from pages.catalogue_page import CataloguePage
 
 
 @pytest.mark.sl4
@@ -9,19 +11,13 @@ class TestCartBadge:
     @pytest.mark.smoke
     def test_adding_a_product_makes_the_cart_badge_say_1(
         self,
-        page: Page,
+        catalogue: CataloguePage,
     ) -> None:
         # Act
-        page.goto("/catalogue")
-        (
-            page.get_by_role("listitem")
-            .filter(has_text="Cable Organizer")
-            .get_by_role("button", name="Add to Cart")
-            .click()
-        )
+        catalogue.add_to_cart("Cable Organizer")
 
         # Assert
-        expect(page.get_by_label("items in the cart")).to_have_text("1")
+        expect(catalogue.header.cart_count).to_have_text("1")
 
 
 @pytest.mark.sl4
@@ -34,18 +30,14 @@ class TestCartLines:
         cable_item_id = add_to_cart(page.request, 10)
         add_to_cart(page.request, 11)
         page.goto("/cart")
-        cart_rows = page.get_by_role("table").get_by_role("row")
+        cart_table = CartTable(page)
 
         # Act
-        (
-            cart_rows.filter(has_text="Desk Mat")
-            .get_by_role("button", name="Remove")
-            .click()
-        )
+        cart_table.remove("Desk Mat")
 
         # Assert
-        expect(cart_rows.filter(has_text="Cable Organizer")).to_have_count(1)
-        expect(cart_rows.filter(has_text="Desk Mat")).to_have_count(0)
+        expect(cart_table.row("Cable Organizer")).to_have_count(1)
+        expect(cart_table.row("Desk Mat")).to_have_count(0)
 
         # Clean up
         removed = page.request.delete(f"/api/v1/cart/items/{cable_item_id}")
