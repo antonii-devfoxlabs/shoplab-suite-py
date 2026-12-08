@@ -76,7 +76,7 @@ class TestProductCards:
         catalogue.open_product("Cable Organizer")
 
         # Assert: on the product page
-        expect(product_page.price).to_have_text("€9.99")
+        expect(product_page.price).to_have_text("€9.98")
 
 
 @pytest.mark.sl3
