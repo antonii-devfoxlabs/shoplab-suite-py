@@ -23,7 +23,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `conftest.py`                                 | For every test: settings from `.env`, English pages, deadlines, API requests, the shared customer's sign-in |
 | `uv.lock`                                     | The exact version of every package, written by uv                                                           |
 | `.python-version`                             | The Python the suite runs on: 3.14                                                                          |
-| `.gitignore`                                  | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`                                  |
+| `.gitignore`                                  | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`                 |
 | `.env.example`                                | The settings the suite reads, with no values: copy it to `.env`                                             |
 | `tests/ui/test_cart.py`                       | The cart badge, its lines, and a cart that cannot load                                                      |
 | `tests/ui/test_header.py`                     | Catalogue in the header leads from the cart to it                                                           |
@@ -78,7 +78,10 @@ component objects, hands them to the tests through fixtures in
 pytest explain a failed assert inside a helper. Lesson A1.15 has
 Ruff and mypy read the code before the tests run, with the settings in
 `pyproject.toml`, and gives the TypeScript suite's other lint rules a
-home in `tests/test_code_rules.py`.
+home in `tests/test_code_rules.py`. Lesson A1.16 has every failed test
+keep a screenshot and a trace in `test-results/`, has the cart helper put
+the shop's answer in its failure, and adds pytest-repeat, which runs a
+test many times in a row.
 
 ## Run it
 
@@ -108,6 +111,11 @@ file out the one way `pyproject.toml` sets. `uv run mypy .` checks the
 types. The last command runs the tests, and with them
 `tests/test_code_rules.py`, which refuses a fixed sleep, a
 `page.pause()` and a comment that silences Ruff or mypy.
+
+A failed test leaves a screenshot of its last page and a trace in
+`test-results/`, in a folder named after the test. Every run empties
+that folder first. Open a trace with
+`uv run playwright show-trace <path to trace.zip>`.
 
 The suite tests build 1.0 on the web. To test another copy of the
 shop, or to sign in to an account that already exists, copy

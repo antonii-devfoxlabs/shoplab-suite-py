@@ -13,7 +13,9 @@ def add_to_cart(
         "/api/v1/cart/items",
         data={"productId": product_id, "quantity": quantity},
     )
-    assert response.status == 201
+    # The UI tests call this with page.request, whose calls no trace
+    # records (lesson A1.16). So a refusal puts the shop's answer here.
+    assert response.status == 201, response.text()
     body = response.json()
     for cart_line in body["cart"]["lines"]:
         if cart_line["productId"] == product_id:
