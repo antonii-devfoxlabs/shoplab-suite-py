@@ -211,7 +211,8 @@ jobs:
           SHOPLAB_ALLOW_SIGN_UP: ${{ vars.SHOPLAB_ALLOW_SIGN_UP }}
 
       - name: Keep the report
-        # The JUnit XML and Allure's results: npx allure open shows them
+        # The JUnit XML and Allure's results: npx allure generate in the
+        # unzipped folder writes their report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
