@@ -74,14 +74,14 @@ fixtures. It stays on that branch, for the reason the TypeScript
 suite's `docs/layers.md` gives:
 
 - Everyone who writes or changes the tests writes code. The product
-  owner agrees a story's examples with the team before it is built,
-  and that talk is where the value is; nobody else writes or reviews
-  the scenario files.
-- pytest-bdd needs no command that generates the tests, but it still
-  adds a second file for each test's words, steps whose keyword and
-  words must match them exactly, and a dependency. A missing step is
-  found only when its test runs, and a red points at the step's code,
-  not at the line of the scenario.
+  owner agrees a story's examples with the team before it is built.
+  That talk is where the value is. Nobody else writes or reviews the
+  scenario files.
+- pytest-bdd needs no command to generate the tests. It still adds a
+  second file for each test's words, steps whose keyword and words
+  must match that file exactly, and one more dependency. A missing
+  step is found only when its test runs. A failed check points at the
+  step's code, not at the line of the scenario.
 
 The agreed examples become tests whose names use the shop's words,
 marked with their story (`sl8`). Look at Gherkin again when people
