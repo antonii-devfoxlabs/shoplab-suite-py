@@ -22,19 +22,20 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `docs/runner-map.md`                      | Each job of Playwright Test, and who does it here (A1.1)                                                  |
 | `docs/layers.md`                          | The layers, the package, the fixtures, the API clients, Gherkin, a red (A2.2–6)                           |
 | `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                         |
+| `docs/flakiness.md`                       | Flaky tests: ten copies of each changed test, a new order on every run (A2.8)                             |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                      |
 | `conftest.py`                             | How every run is set up: the suite's plugins, the shop's address, English pages, deadlines                |
 | `uv.lock`                                 | The exact version of every package, written by uv                                                         |
 | `.python-version`                         | The Python the suite runs on: 3.14                                                                        |
 | `.gitignore`                              | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`, `report/`    |
-| `.github/workflows/tests.yml`             | Runs the suite on GitHub on every push and pull request, and every night (A1.18)                          |
+| `.github/workflows/tests.yml`             | Runs the suite on every push and pull request, and every night (A1.18); burns in changed tests (A2.8)     |
 | `.env.example`                            | The settings the suite reads, with no values: copy it to `.env`                                           |
 | `config/web.env`, `config/services.env`   | Each shop's own settings: its address, and whether it has accounts (A2.5)                                 |
 | `tests/conftest.py`                       | Fixtures for every test: API requests, a new customer, the shared customer's sign-in                      |
 | `tests/ui/conftest.py`                    | Fixtures for the page tests: the catalogue, the product page, the header, a customer on the page          |
 | `tests/ui/test_cart.py`                   | The cart badge, its lines, and a cart that cannot load                                                    |
 | `tests/ui/test_header.py`                 | Catalogue in the header leads from the cart to it                                                         |
-| `tests/ui/test_catalogue.py`              | The catalogue: search, categories, pages, cards, a failing shop                                           |
+| `tests/ui/test_catalogue.py`              | The catalogue: search, categories and the Stationery order, pages, cards, a failing shop                  |
 | `tests/ui/test_product_page.py`           | The product page: badge, cart line, new tab                                                               |
 | `tests/ui/test_cart_quantity.py`          | The cart quantity: a new quantity, a new line total                                                       |
 | `tests/ui/test_account.py`                | Signed-in pages: the account and the orders, as the shared customer                                       |
@@ -43,6 +44,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/test_code_rules.py`                | Read the suite's code: no fixed sleep, no pause, no comment that silences a check, the layer rule         |
 | `tests/api/test_catalogue.py`             | The products API: search, each name a subtest, name order, with no browser                                |
 | `tests/api/test_catalogue_pages.py`       | The products API's pages: five products a page, the page picked by a seed                                 |
+| `tests/api/test_sorting.py`               | The products API: a sort by name keeps the same Stationery products (A2.8)                                |
 | `tests/api/test_cart.py`                  | The cart API: add, change, remove; out of stock; its shape                                                |
 | `tests/api/test_orders.py`                | The orders API, and the phone rule at checkout, on the worker's own customer                              |
 | `tests/api/test_cart_files.py`            | The services' files: a shopping list uploaded, a quote downloaded to a temporary folder (A2.7)            |
@@ -61,6 +63,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `shoplab_suite/api/api_error.py`          | The body of every error of the shop's API, `ApiError`, and `read_error` (A2.4)                            |
 | `shoplab_suite/api/expect_status.py`      | The status check, `expect_status`: path, statuses, the shop's reason (A2.6)                               |
 | `shoplab_suite/helpers/cart.py`           | A shared step: put a product in the cart through the API                                                  |
+| `shoplab_suite/helpers/catalogue.py`      | Each category a worker has read, kept as a tuple that no test can sort (A2.8)                             |
 | `shoplab_suite/helpers/account_pool.py`   | The account pool: each worker's accounts by its number, from its worker id (A2.7)                         |
 | `shoplab_suite/helpers/seed_pool.py`      | Signs up the pool's missing accounts, through the API (A2.7)                                              |
 | `shoplab_suite/helpers/pdf_text.py`       | The text of a PDF file, with pypdf (A2.7)                                                                 |
@@ -143,6 +146,12 @@ worker accounts of its own, picked by its worker id; the run signs up
 the missing ones once, under a file lock, before any test signs in.
 It translates the services' file tests: a shopping list uploaded, and
 a quote saved in the test's own temporary folder.
+Lesson A2.8 hunts flaky tests. The pipeline's `burn-in` job runs every
+test file a pull request changes ten times, with pytest-repeat, and
+pytest-randomly takes the tests in a new order on every run. It
+translates the sorting test and the Stationery order test, on a list
+each worker keeps as a tuple. The branch `flaky-planted` holds the same
+two tests before their repair, for the lesson.
 
 ## Run it
 
@@ -197,6 +206,12 @@ variable `SHOPLAB_ALLOW_SIGN_UP` is `yes`.
 Once in a while, and before you call the suite done, read the whole
 suite against `docs/level-1-checklist.md` (lesson A1.18).
 
+Every run takes the tests in a new random order (pytest-randomly), and
+the header names its seed: `Using --randomly-seed=<seed>`. To take the
+same order again, give it back with one worker:
+`uv run pytest -n 0 --randomly-seed=<seed>`. `-p no:randomly` runs the
+files in their own order. `docs/flakiness.md` says why it needs `-n 0`.
+
 A test that takes the `random` fixture gets a new seed on every run.
 When it fails, its report ends with a section, `shoplab-seed`, that
 names the seed. Give it back to make the same numbers again, for
@@ -223,6 +238,7 @@ run would use, after every layer.
 | `a2-l5`    | Lesson A2.5: the settings, read once and checked       |
 | `a2-l6`    | Lesson A2.6: reds that explain themselves              |
 | `a2-l7`    | Lesson A2.7: an account pool, seeded once, and files   |
+| `a2-l8`    | Lesson A2.8: a burn-in job, and a new order every run  |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only

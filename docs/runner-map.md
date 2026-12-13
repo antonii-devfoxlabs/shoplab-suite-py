@@ -284,3 +284,21 @@ the suite builds both (lessons 2.4.3, 2.4.8, 2.4.9 and A2.7).
 | `Buffer.alloc(100_001)`                   | `bytes(100_001)`                                                  | Python      | A2.7   |
 | `test.info().outputPath(name)`            | `tmp_path / name`: the test's own temporary folder                | pytest      | A2.7   |
 | `helpers/pdf-text.ts`, pdf-parse          | `shoplab_suite/helpers/pdf_text.py`, pypdf                        | You         | A2.7   |
+
+## Flaky tests: burn-in and random order
+
+Playwright Test repeats tests, picks the changed ones, and shuffles
+them by itself. pytest does each with a plugin, or with git
+(lessons 2.6.2, 2.6.4 and A2.8, `docs/flakiness.md`).
+
+| In shoplab-suite                      | In shoplab-suite-py                                             | Who does it     | Lesson |
+| ------------------------------------- | --------------------------------------------------------------- | --------------- | ------ |
+| `--repeat-each=10`                    | `--count=10`                                                    | pytest-repeat   | A2.8   |
+| `--only-changed=origin/main`          | `git diff --name-only origin/main...HEAD -- "tests/*test_*.py"` | git             | A2.8   |
+| Test files that import a changed file | Not selected: only the changed test files                       | Nobody          | A2.8   |
+| The `burn-in` job                     | The `burn-in` job, the same rule                                | GitHub Actions  | A2.8   |
+| `--shuffle`, on request               | A random order on every run                                     | pytest-randomly | A2.8   |
+| `--shuffle=<seed>`                    | `-n 0 --randomly-seed=<seed>`                                   | pytest-randomly | A2.8   |
+| `--workers=1`                         | `-n 0`                                                          | pytest-xdist    | A2.8   |
+| `readonly ListedProduct[]`            | `tuple[ListedProduct, ...]`                                     | mypy            | A2.8   |
+| `toSorted()`                          | `sorted()`                                                      | Python          | A2.8   |

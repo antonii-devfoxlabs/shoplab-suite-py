@@ -9,6 +9,9 @@ dependencies = [
     "pypdf==7.3.1",
     "pytest-html==4.2.0",
     "pytest-playwright==0.10.0",
+    # Every run takes the tests in a new random order, and names its seed
+    # in the header, as --shuffle in the TypeScript suite (lesson A2.8)
+    "pytest-randomly==5.1.0",
     "pytest-timeout==2.4.0",
     "pytest-xdist==3.8.0",
 ]

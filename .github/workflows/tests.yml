@@ -65,3 +65,59 @@ jobs:
             report/
             test-results/
           retention-days: 30
+
+  burn-in:
+    # Before a pull request is merged, every test file it adds or changes
+    # runs ten times, side by side. One red in the ten keeps a flaky test
+    # out of main (lessons 2.6.2 and A2.8). The Run workflow button burns
+    # in a branch against main the same way
+    if: >-
+      github.event_name == 'pull_request' ||
+      github.event_name == 'workflow_dispatch'
+    # Only after the test job is green: ten copies of a branch that is
+    # already red are minutes spent for nothing
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the suite's code, with the branch it merges into
+        uses: actions/checkout@v7
+        with:
+          # The whole history: a checkout of one commit has no
+          # origin/main to compare with
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install Python and the packages
+        run: uv sync --locked
+
+      - name: Install the browser
+        run: uv run playwright install --with-deps chromium
+
+      - name: Run each changed test file ten times
+        # The test files this branch changed since it left the branch it
+        # merges into (the three dots). Not the files a test imports:
+        # pytest has no --only-changed. With none, nothing runs and the
+        # step passes
+        run: |
+          changed=$(git diff --name-only --diff-filter=d \
+            "origin/$BASE...HEAD" -- "tests/*test_*.py")
+          if [ -z "$changed" ]; then
+            echo "No test file changed: nothing to burn in"
+            exit 0
+          fi
+          uv run pytest --count=10 $changed
+        env:
+          # The branch the pull request merges into; main for the button
+          BASE: ${{ github.base_ref || 'main' }}
+          SHOPLAB_ALLOW_SIGN_UP: ${{ vars.SHOPLAB_ALLOW_SIGN_UP }}
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: burn-in-report
+          path: report/
+          retention-days: 30
