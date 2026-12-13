@@ -1,5 +1,6 @@
 import os
 import uuid
+from dataclasses import dataclass
 
 import pytest
 from playwright.sync_api import APIRequestContext
@@ -18,6 +19,16 @@ WORKER_ID = os.environ.get("PYTEST_XDIST_WORKER", "master")
 # Each worker signs in a customer of its own, so each has a file of its
 # own: two workers never write the same file.
 CUSTOMER_FILE = f"playwright/.auth/customer-{WORKER_ID}.json"
+
+
+# A test's own customer, signed in: their email, and the request context
+# that is signed in as them. The customer fixture in tests/conftest.py
+# hands one to a test. The type lives here, not in a conftest.py, because
+# a test imports it, and nothing imports a conftest.py (lesson A2.2).
+@dataclass
+class Customer:
+    email: str
+    request: APIRequestContext
 
 
 # A CI server signs nobody up unless its repository says it may. It

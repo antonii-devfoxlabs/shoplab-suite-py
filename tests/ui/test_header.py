@@ -1,6 +1,6 @@
 from playwright.sync_api import Page, expect
 
-from components.site_header import SiteHeader
+from shoplab_suite.components.site_header import SiteHeader
 
 
 def test_catalogue_leads_from_the_empty_cart_to_the_catalogue(

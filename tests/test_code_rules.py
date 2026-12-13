@@ -11,6 +11,18 @@ SUITE_FOLDER = Path(__file__).parent.parent
 SILENCER = re.compile(
     r"type:\s*ignore|mypy:\s*ignore-errors|noqa", re.IGNORECASE
 )
+# The layer rule of docs/layers.md (lessons 2.2.1 and A2.2): a page or
+# component object knows its page, so it imports nothing from a layer
+# above it. Ruff's TID252 refuses a relative import that climbs a
+# folder, such as "from ..helpers import", so each of these imports
+# names its layer in full.
+CLIENT_FOLDERS = ["shoplab_suite/pages", "shoplab_suite/components"]
+ABOVE_THE_CLIENTS = [
+    "conftest",
+    "tests",
+    "shoplab_suite.helpers",
+    "shoplab_suite.plugins",
+]
 
 
 def code_files() -> list[Path]:
@@ -59,6 +71,23 @@ def silencing_comments(path: Path) -> list[str]:
     return found
 
 
+# Every module a file imports, with the line of its import
+def imported_modules(path: Path) -> list[tuple[int, str]]:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            found += [(node.lineno, alias.name) for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            found.append((node.lineno, node.module))
+    return found
+
+
+# A module is in a layer when it is the layer's package or inside it
+def is_in(module: str, layer: str) -> bool:
+    return module == layer or module.startswith(f"{layer}.")
+
+
 def test_no_fixed_wait_and_no_pause() -> None:
     found: list[str] = []
     for path in code_files():
@@ -70,4 +99,14 @@ def test_no_comment_silences_a_check() -> None:
     found: list[str] = []
     for path in code_files():
         found += silencing_comments(path)
+    assert found == []
+
+
+def test_page_objects_import_nothing_from_above() -> None:
+    found: list[str] = []
+    for folder in CLIENT_FOLDERS:
+        for path in sorted((SUITE_FOLDER / folder).rglob("*.py")):
+            for line, module in imported_modules(path):
+                if any(is_in(module, layer) for layer in ABOVE_THE_CLIENTS):
+                    found.append(f"{place(path, line)} imports {module}")
     assert found == []

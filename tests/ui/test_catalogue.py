@@ -1,8 +1,8 @@
 import pytest
 from playwright.sync_api import Page, Route, expect
 
-from pages.catalogue_page import CataloguePage
-from pages.product_page import ProductPage
+from shoplab_suite.pages.catalogue_page import CataloguePage
+from shoplab_suite.pages.product_page import ProductPage
 
 
 @pytest.mark.sl3

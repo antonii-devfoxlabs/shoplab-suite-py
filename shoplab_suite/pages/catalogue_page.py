@@ -1,6 +1,6 @@
 from playwright.sync_api import Locator, Page
 
-from components.site_header import SiteHeader
+from shoplab_suite.components.site_header import SiteHeader
 
 
 # The catalogue page: where its parts are, and what a shopper does there.

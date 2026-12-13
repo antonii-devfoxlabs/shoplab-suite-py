@@ -1,14 +1,12 @@
 import uuid
-from collections.abc import Iterator
-from dataclasses import dataclass
 
 import pytest
 from playwright.sync_api import APIRequestContext, APIResponse
 
-from helpers.cart import add_to_cart
-from helpers.customers import (
+from shoplab_suite.helpers.cart import add_to_cart
+from shoplab_suite.helpers.customers import (
     CUSTOMER_PASSWORD,
-    cancel_open_orders,
+    Customer,
     sign_up_customer,
 )
 
@@ -34,26 +32,6 @@ def place_order(
     details: dict[str, str],
 ) -> APIResponse:
     return api_request.post("/api/v1/orders", data=details)
-
-
-# A new customer, signed in: their email, and the request context that
-# is signed in as them
-@dataclass
-class Customer:
-    email: str
-    request: APIRequestContext
-
-
-@pytest.fixture
-def customer(api_request: APIRequestContext) -> Iterator[Customer]:
-    # Setup: a new customer, signed in, with no orders
-    email = sign_up_customer(api_request)
-
-    # The test runs here
-    yield Customer(email, api_request)
-
-    # Teardown: cancel every order the test left open
-    cancel_open_orders(api_request)
 
 
 @pytest.mark.sl8

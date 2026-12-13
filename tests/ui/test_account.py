@@ -1,7 +1,7 @@
 import pytest
 from playwright.sync_api import Page, expect
 
-from helpers.customers import CUSTOMER_FILE
+from shoplab_suite.helpers.customers import CUSTOMER_FILE
 
 # Every test in this file starts signed in as the shared customer. The
 # first marker makes sure the sign-in has run; the second opens each

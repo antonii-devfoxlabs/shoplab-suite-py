@@ -1,10 +1,10 @@
 import pytest
 from playwright.sync_api import BrowserContext, Page, expect
 
-from components.cart_table import CartTable
-from components.site_header import SiteHeader
-from pages.catalogue_page import CataloguePage
-from pages.product_page import ProductPage
+from shoplab_suite.components.cart_table import CartTable
+from shoplab_suite.components.site_header import SiteHeader
+from shoplab_suite.pages.catalogue_page import CataloguePage
+from shoplab_suite.pages.product_page import ProductPage
 
 
 @pytest.mark.sl4

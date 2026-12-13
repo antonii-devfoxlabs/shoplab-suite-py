@@ -1,13 +1,13 @@
 import pytest
-from playwright.sync_api import Page
+from playwright.sync_api import APIRequestContext, Page
 
-from components.site_header import SiteHeader
-from pages.catalogue_page import CataloguePage
-from pages.product_page import ProductPage
+from shoplab_suite.components.site_header import SiteHeader
+from shoplab_suite.pages.catalogue_page import CataloguePage
+from shoplab_suite.pages.product_page import ProductPage
 
-# The fixtures every test of the shop's pages can ask for, as
-# fixtures/shop.ts in the TypeScript suite (lesson 8.4). They live in
-# tests/ui, so the API tests do not see them.
+# The fixtures of the tests of the shop's pages, as fixtures/pages.ts
+# and fixtures/shop.ts in the TypeScript suite (lessons 8.4 and 2.2.6).
+# They live in tests/ui, so the API tests do not see them.
 
 
 # The catalogue page, already open
@@ -28,3 +28,12 @@ def product_page(page: Page) -> ProductPage:
 @pytest.fixture
 def header(page: Page) -> SiteHeader:
     return SiteHeader(page)
+
+
+# A page test's customer signs up on the page's own request, which
+# shares the page's cookies, so the page is signed in too. This fixture
+# has the name of the one in tests/conftest.py: for a test in this
+# folder, pytest takes this one.
+@pytest.fixture
+def customer_request(page: Page) -> APIRequestContext:
+    return page.request

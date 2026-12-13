@@ -1,0 +1,65 @@
+# The suite's layers
+
+The code the tests stand on is sorted into the same six layers as the
+TypeScript suite's (its `docs/layers.md`, lesson 2.2.1). A layer may use
+the layers below it, and never one above it, so a change in the shop is
+made in one layer only. This file says where each layer lives in
+Python (lesson A2.2).
+
+| Layer               | Its job                                            | Here                                                 |
+| ------------------- | -------------------------------------------------- | ---------------------------------------------------- |
+| Tests               | What is checked, in the shop's words               | `tests/`, and the `conftest.py` files under it       |
+| Domain              | The shop's words: customers, orders, products      | Not yet: the values are in the tests and the helpers |
+| Page and API client | How to reach the shop: its pages, its API          | `shoplab_suite/pages/`, `shoplab_suite/components/`  |
+| Core                | What every test runs on: runner, browser, requests | pytest, pytest-playwright, `shoplab_suite/plugins/`  |
+| Configuration       | Where and how: the shop's address, time limits     | `pyproject.toml`, the root `conftest.py`, `.env`     |
+| Reporting           | What a run tells people: reports, traces           | pytest-html and `addopts` in `pyproject.toml`        |
+
+`shoplab_suite/helpers/` holds single steps that tests and fixtures
+share, such as putting a product in the cart through the API. Until
+the suite has API clients, they also send the requests.
+
+## One package for the framework
+
+Every layer under the tests is one package, `shoplab_suite`. Python
+finds an import by its first name, so each folder at the top of the
+suite would be one more top-level name, beside every package
+installed. One package is one name, and every import of the framework
+says where it comes from: `from shoplab_suite.pages.catalogue_page
+import CataloguePage`.
+
+- **Code that a test imports lives in the package**, types included:
+  `Customer` is in `shoplab_suite/helpers/customers.py`. Nothing
+  imports a `conftest.py`.
+- **`shoplab_suite/__init__.py` runs first**, before any module of the
+  package, so it is where pytest is asked to explain the asserts of
+  the helpers.
+
+## How the fixtures are built
+
+The `conftest.py` files are where the suite builds its parts and joins
+them up, its composition root. No other code makes a customer or opens
+a page for a test:
+
+- **The root `conftest.py` sets up the run**, as `playwright.config.ts`
+  does: the suite's plugins, `.env`, the browser's language and the
+  deadlines.
+- **`tests/conftest.py` builds what every test may ask for**:
+  `api_request`, `customer_request`, `customer`, `shared_customer`.
+- **`tests/ui/conftest.py` builds the page parts**, and gives
+  `customer_request` again, as the page's own request. A fixture in a
+  folder's `conftest.py` wins over one of the same name higher up, for
+  the tests in that folder. So a page test's customer signs up on the
+  page, and an API test's needs no browser.
+- **One fixture of a name in each file.** Ruff refuses a second one in
+  the same file (F811).
+- **A test file may add a part of its own**, as
+  `tests/ui/test_checkout.py` adds `cart`.
+
+## The layer rule, checked
+
+`tests/test_code_rules.py` reads the imports of `shoplab_suite/pages/`
+and `shoplab_suite/components/`, and fails when one of them imports
+from `tests`, a `conftest.py`, `shoplab_suite.helpers` or
+`shoplab_suite.plugins`. Ruff's TID252 refuses a relative import that
+climbs a folder, so each import names its layer in full.

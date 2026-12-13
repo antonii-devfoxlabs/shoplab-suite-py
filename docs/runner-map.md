@@ -28,8 +28,8 @@ each row into this suite.
 | `await response.json()`, an object          | `response.json()`, a dictionary                                            | Playwright                | A1.10       |
 | `response.headers()`                        | `response.headers`, without brackets                                       | Playwright                | A1.10       |
 | A shape with `expect.any(Number)`           | A Pydantic model, `model_validate`                                         | Pydantic                  | A1.10       |
-| A helper, `helpers/cart.ts`                 | A function in `helpers/cart.py`                                            | Python                    | A1.10       |
-| `expect` in a helper explains a failure     | `assert`, with `register_assert_rewrite` in `helpers/__init__.py`          | pytest                    | A1.14       |
+| A helper, `helpers/cart.ts`                 | A function in `shoplab_suite/helpers/cart.py`                              | Python                    | A1.10       |
+| `expect` in a helper explains a failure     | `assert`, with `register_assert_rewrite` in `shoplab_suite/__init__.py`    | pytest                    | A1.14       |
 | Your fixtures, `fixtures/shop.ts`           | `@pytest.fixture` in a `conftest.py`; the pages' in `tests/ui/conftest.py` | pytest                    | A1.7, A1.14 |
 | `test.beforeEach`, `afterEach`              | A fixture with `autouse=True`, `yield`                                     | pytest                    | A1.7        |
 | Fixture scope `"worker"`                    | `scope="session"`: one session per worker                                  | pytest, pytest-xdist      | A1.7, A1.17 |
@@ -56,8 +56,8 @@ each row into this suite.
 | `route.fulfill({ status: 500 })`            | `route.fulfill(status=500)`                                                | Playwright                | A1.9        |
 | `route.continue()`, `route.abort()`         | `route.continue_()`, `route.abort()`                                       | Playwright                | A1.9        |
 | A promise the route handler awaits          | A handler that waits until a flag is set                                   | You, with Playwright      | A1.9        |
-| A page object, `class CataloguePage`        | A class in `pages/catalogue_page.py`                                       | Python                    | A1.14       |
-| A component object, `class SiteHeader`      | A class in `components/site_header.py`                                     | Python                    | A1.14       |
+| A page object, `class CataloguePage`        | A class in `shoplab_suite/pages/catalogue_page.py`                         | Python                    | A1.14       |
+| A component object, `class SiteHeader`      | A class in `shoplab_suite/components/site_header.py`                       | Python                    | A1.14       |
 | `constructor(page: Page)`                   | `def __init__(self, page: Page) -> None:`                                  | Python                    | A1.14       |
 | `readonly heading: Locator`, `this.heading` | `self.heading`, set in `__init__`                                          | Python                    | A1.14       |
 | `new CartTable(page)`                       | `CartTable(page)`                                                          | Python                    | A1.14       |
@@ -157,11 +157,30 @@ fixed moments of a run, in `conftest.py` or in a plugin module.
 
 | In shoplab-suite                           | In shoplab-suite-py                                          | Who does it      | Lesson |
 | ------------------------------------------ | ------------------------------------------------------------ | ---------------- | ------ |
-| Your fixtures, built with `test.extend`    | Fixtures in a plugin module, `plugins/seed.py`               | pytest           | A2.1   |
-| `fixtures/random.ts`, the `random` fixture | The `random` fixture in `plugins/seed.py`                    | You, with pytest | A2.1   |
+| Your fixtures, built with `test.extend`    | Fixtures in a plugin module, `shoplab_suite/plugins/seed.py` | pytest           | A2.1   |
+| `fixtures/random.ts`, the `random` fixture | The `random` fixture in `shoplab_suite/plugins/seed.py`      | You, with pytest | A2.1   |
 | `helpers/random.ts`, a seeded generator    | `random.Random(seed)`                                        | Python, `random` | A2.1   |
 | `SHOPLAB_SEED=…` before the command        | `--shoplab-seed=…`, added by `pytest_addoption`              | pytest           | A2.1   |
 | `testInfo.attach("seed", …)`               | A section of a red's report: `pytest_runtest_makereport`     | pytest           | A2.1   |
 | `npm run settings`, the settings of a run  | `pytest_report_header`: a line at the top of the run         | pytest           | A2.1   |
 | A reporter's `onTestEnd`, `onEnd` (2.7.1)  | Hooks: `pytest_runtest_logreport`, `pytest_terminal_summary` | pytest           | A2.1   |
 | An installed reporter, a package           | A package with a `pytest11` entry point, named in `plugins:` | pytest           | A2.1   |
+
+## The framework's layout
+
+The TypeScript suite keeps each layer in a folder of its own at the top
+and imports it by a relative path. In Python an import is found by its
+first name, so the layers live in one package, and the fixtures in a
+`conftest.py` per folder of tests (lesson A2.2).
+
+| In shoplab-suite                                | In shoplab-suite-py                                           | Who does it  | Lesson |
+| ----------------------------------------------- | ------------------------------------------------------------- | ------------ | ------ |
+| `pages/`, `components/`, `helpers/` at the top  | `shoplab_suite/pages/`, `components/`, `helpers/`, `plugins/` | Python       | A2.2   |
+| `import … from "../../pages/catalogue-page.ts"` | `from shoplab_suite.pages.catalogue_page import …`            | Python       | A2.2   |
+| `playwright.config.ts`                          | The root `conftest.py`, with `pyproject.toml`                 | pytest       | A2.2   |
+| `fixtures/customers.ts`                         | `tests/conftest.py`                                           | pytest       | A2.2   |
+| `fixtures/pages.ts`, `fixtures/shop.ts`         | `tests/ui/conftest.py`                                        | pytest       | A2.2   |
+| `mergeTests(pages, customers)`                  | Nothing: a test sees every `conftest.py` above it             | pytest       | A2.2   |
+| `extend` that swaps `customerRequest`           | A fixture of the same name in `tests/ui/conftest.py`          | pytest       | A2.2   |
+| `type Customer` in a fixtures file              | `class Customer` in `shoplab_suite/helpers/customers.py`      | Python       | A2.2   |
+| The lint's layer rule in `.oxlintrc.json`       | `tests/test_code_rules.py`, and Ruff's `TID252`               | pytest, Ruff | A2.2   |

@@ -1,35 +1,10 @@
-from collections.abc import Iterator
-from dataclasses import dataclass
-
 import pytest
-from playwright.sync_api import APIRequestContext, Page, expect
+from playwright.sync_api import Page, expect
 
-from helpers.cart import add_to_cart
-from helpers.customers import cancel_open_orders, sign_up_customer
+from shoplab_suite.helpers.cart import add_to_cart
+from shoplab_suite.helpers.customers import Customer
 
 pytestmark = pytest.mark.sl7
-
-
-# A new customer, signed in on the page. It holds their email and the
-# page's own request context, which shares the page's cookies.
-@dataclass
-class Customer:
-    email: str
-    request: APIRequestContext
-
-
-@pytest.fixture
-def customer(page: Page) -> Iterator[Customer]:
-    # Setup: a new invented customer, signed up through the page's
-    # request context, so the page is signed in too. Placing an order
-    # changes the account, so this file never uses the shared customer.
-    email = sign_up_customer(page.request)
-
-    # The test runs here
-    yield Customer(email, page.request)
-
-    # Teardown: cancel every order the test left open
-    cancel_open_orders(page.request)
 
 
 @pytest.fixture

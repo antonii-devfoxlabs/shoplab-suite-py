@@ -1,7 +1,7 @@
 import pytest
 from playwright.sync_api import Page, expect
 
-from helpers.customers import new_customer
+from shoplab_suite.helpers.customers import new_customer
 
 
 @pytest.mark.sl1

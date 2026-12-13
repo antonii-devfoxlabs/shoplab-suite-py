@@ -1,9 +1,9 @@
 import pytest
 from playwright.sync_api import Page, expect
 
-from components.cart_table import CartTable
-from helpers.cart import add_to_cart
-from pages.catalogue_page import CataloguePage
+from shoplab_suite.components.cart_table import CartTable
+from shoplab_suite.helpers.cart import add_to_cart
+from shoplab_suite.pages.catalogue_page import CataloguePage
 
 pytestmark = pytest.mark.sl4
 

@@ -3,7 +3,7 @@ from playwright.sync_api import APIRequestContext
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
-from helpers.cart import add_to_cart
+from shoplab_suite.helpers.cart import add_to_cart
 
 # Every test in this file checks story SL-4, the cart
 pytestmark = pytest.mark.sl4

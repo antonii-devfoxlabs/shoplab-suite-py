@@ -80,9 +80,11 @@ dev = [
 line-length = 78
 
 [tool.ruff.lint]
-# Ruff's default rules, and two more: every rule of pytest's style (PT),
-# and the banned calls below (TID251)
-extend-select = ["PT", "TID251"]
+# Ruff's default rules, and three more: every rule of pytest's style
+# (PT), the banned calls below (TID251), and no relative import that
+# climbs a folder (TID252), so tests/test_code_rules.py can read which
+# layer each import comes from (lesson A2.2)
+extend-select = ["PT", "TID251", "TID252"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 # As setTimeout in the TypeScript suite's .oxlintrc.json (lesson 5.4)
