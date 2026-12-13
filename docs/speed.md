@@ -143,16 +143,23 @@ The first command runs the first of three shards. The second runs
 every test and writes how long each one took into `.test_durations`.
 The file goes into Git, so every machine splits by the same numbers.
 
-- Every shard must cut the same list. pytest-randomly shuffles the
-  tests before pytest-split cuts them, so all shards of one run get
-  one seed: `--randomly-seed=${{ github.run_id }}` in
-  `.github/workflows/shards.yml`. With a seed of its own, each shard
-  cut its own list: in our runs 3 shards ran 65 tests where the suite
-  has 63, and only 45 of them were different tests.
+- Every shard must cut the same list, or some tests run twice and
+  others never. pytest-randomly shuffles the tests before pytest-split
+  cuts them, and each shard picks a seed of its own. pytest-split's
+  default algorithm, `duration_based_chunks`, cuts the shuffled order
+  into runs of tests that follow each other. So each shard cut a
+  different list: in two of our runs, all three shards were green, and
+  only 55 of the 63 tests had run.
 - `--splitting-algorithm least_duration` in `pyproject.toml` sorts the
   tests by name before it hands them out, the longest first, each to
-  the shard with the least time so far. It gave shards of 20, 21 and
-  22 tests, about 33.4 s each by the stored durations.
+  the shard with the least time so far. The shuffle no longer matters:
+  every shard cuts the same list, whatever its seed. It gave shards of
+  20, 21 and 22 tests, about 33.4 s each by the stored durations.
+- Every shard still gets one seed, the run's number:
+  `--randomly-seed=${{ github.run_id }}` in
+  `.github/workflows/shards.yml`. Then a red shard runs again on your
+  computer in the same order, with `--splits 3 --group 2` and that
+  seed.
 - A test missing from `.test_durations` counts as the average of the
   others. Store the durations again when you add tests, or when the
   shards drift apart in time; the run still runs every test.
@@ -170,16 +177,21 @@ the time pytest prints at the end:
 
 | Split                | Shard 1     | Shard 2     | Shard 3     |
 | -------------------- | ----------- | ----------- | ----------- |
-| By count, as TS does | 7.98–8.24 s | 7.90–8.36 s | 1.11–1.16 s |
+| By count, as TS does | 5.19–6.27 s | 8.19–9.25 s | 2.97–3.35 s |
 | By the durations     | 6.14–6.79 s | 5.03–5.91 s | 4.75–5.30 s |
 
 The whole suite, in one run with no shards, took 8.98–12.71 s.
 
-By count, the third shard got the API tests and no browser at all, so
-it finished in a second and waited for nobody. A sharded run ends when
-its slowest shard ends: about 8 s by count, about 6 to 7 s by the durations.
-On one computer the shards share its 12 cores, so they show only the
-split. The gain comes when each shard has a machine of its own.
+By count, the second shard got 21 browser tests, the first 9 and the
+third 1, so the second ran longest. A sharded run ends when its slowest shard ends: 8 to 9 s by
+count, 6 to 7 s by the durations. "By count" here is
+`--splitting-algorithm=duration_based_chunks` with an empty durations
+file, `{}`: pytest-split then gives every shard the same number of
+tests, as `--shard` does.
+
+Each shard ran alone, with all 12 cores of this computer. A runner of
+GitHub has fewer, so there every shard takes longer; the slowest shard
+still sets the end.
 
 `shards.yml` runs only when you start it by hand: the Actions tab,
 Tests in shards, Run workflow. The pipeline of every push stays on one

@@ -50,7 +50,9 @@ strict = true
 # into test-results/: pytest-playwright deletes that folder at each
 # worker's first test (lessons A1.18 and A2.11). A run split into shards
 # hands each test to the shard with the least time so far, the longest
-# test first: least_duration, which balances the shards best (A2.14).
+# test first: least_duration. It balances the shards best, and it sorts
+# the tests by name first, so every shard cuts the same list whatever
+# order pytest-randomly gave it (A2.14).
 addopts = [
     "--device",
     "Desktop Chrome",

@@ -46,9 +46,9 @@ jobs:
 
       - name: Run this shard's tests
         # The flags of the main workflow, plus this shard's group. Every
-        # shard takes the tests in the same random order, from the run's
-        # number: each one must cut the same list into three. The JUnit XML
-        # takes the shard's number, so the three files keep apart
+        # shard takes one seed, the run's number, so a red shard runs again
+        # on your computer in the same order. The JUnit XML takes the
+        # shard's number, so the three files keep apart
         run: >-
           uv run pytest --splits 3 --group ${{ matrix.shard }}
           --randomly-seed=${{ github.run_id }}
