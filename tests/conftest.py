@@ -37,11 +37,11 @@ def account_pool(
     tmp_path_factory: pytest.TempPathFactory,
     worker_id: str,
 ) -> None:
-    # The run makes its own account pool before any test signs in, for
-    # as many workers as it starts, as the seed project of the TypeScript
-    # suite (lesson 2.4.9). pytest has no projects, and every worker runs
-    # a session fixture. So the workers take turns with a lock, and only
-    # the first one seeds (lesson A2.7).
+    # The run makes its own account pool before any test signs in. It
+    # makes accounts for every worker it starts, like the TypeScript
+    # suite's seed project (lesson 2.4.9). pytest has no projects, and
+    # every worker runs a session fixture. So the workers take turns with
+    # a lock, and only the first one seeds (lesson A2.7).
     if not has_account_pool or settings.accounts == "none":
         return
     # CI signs nobody up unless its repository allows it. There the pool
