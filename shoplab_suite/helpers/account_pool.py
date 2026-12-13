@@ -9,7 +9,7 @@ from shoplab_suite.settings import settings
 # share one, and CI signs nobody up (lessons 2.4.3 and A2.7).
 
 # What an account is for in a test. A worker has one of each.
-type Role = Literal["customer", "second-customer"]
+Role = Literal["customer", "second-customer"]
 ROLES: list[Role] = ["customer", "second-customer"]
 
 
