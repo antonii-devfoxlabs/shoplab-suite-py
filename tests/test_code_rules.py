@@ -155,4 +155,8 @@ def images_of_another_version() -> list[str]:
 # image in one pull request (lessons 2.8.2 and A2.13). This test is red
 # on your computer before the pipeline is
 def test_every_ci_image_holds_the_locked_playwright() -> None:
-    assert images_of_another_version() == []
+    images = images_of_another_version()
+    assert images == [], (
+        f"uv.lock installs Playwright {locked_playwright()}, and these "
+        f"images hold the browsers of another version: {', '.join(images)}"
+    )
