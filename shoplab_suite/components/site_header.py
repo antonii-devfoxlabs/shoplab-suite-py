@@ -9,6 +9,9 @@ class SiteHeader:
         self.catalogue_link = self.root.get_by_role("link", name="Catalogue")
         self.cart_link = self.root.get_by_role("link", name="Cart")
         self.cart_count = self.root.get_by_label("items in the cart")
+        # Drawn only once the shop knows nobody is signed in, after the
+        # page has loaded (lesson A2.15)
+        self.sign_in_link = self.root.get_by_role("link", name="Sign In")
 
     def open_catalogue(self) -> None:
         self.catalogue_link.click()
