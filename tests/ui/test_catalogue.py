@@ -1,6 +1,7 @@
 import pytest
-from playwright.sync_api import Page, Route, expect
+from playwright.sync_api import APIRequestContext, Page, Route, expect
 
+from shoplab_suite.helpers.catalogue import products_in
 from shoplab_suite.pages.catalogue_page import CataloguePage
 from shoplab_suite.pages.product_page import ProductPage
 
@@ -37,6 +38,22 @@ class TestCategoryList:
 
         # Assert
         expect(page).to_have_url("/catalogue?category=kitchen")
+
+    def test_choosing_stationery_lists_its_products_in_the_shops_order(
+        self,
+        catalogue: CataloguePage,
+        api_request: APIRequestContext,
+    ) -> None:
+        # Arrange: the Stationery products, as the products API lists them
+        stationery = products_in(api_request, "stationery")
+
+        # Act
+        catalogue.choose_category("Stationery")
+
+        # Assert: the page lists the same products, in the same order
+        expect(catalogue.products).to_contain_text(
+            [product.name for product in stationery],
+        )
 
 
 @pytest.mark.sl3
