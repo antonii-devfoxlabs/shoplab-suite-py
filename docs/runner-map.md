@@ -264,3 +264,23 @@ own (lessons 2.3.8 and A2.6).
 | `expect.soft(…)`, any value                 | `expect.soft(…)`: a page, a locator or a response only   | pytest-playwright | A2.6   |
 | A check of each name in a loop              | `with subtests.test(name=name):`                         | pytest            | A2.6   |
 | `test.step`, `step.attach`                  | Not yet: lesson A2.10                                    | -                 | A2.10  |
+
+## Data across workers
+
+Playwright Test numbers its workers and has a setup project that runs
+once before them. pytest-xdist names its workers, and has neither, so
+the suite builds both (lessons 2.4.3, 2.4.8, 2.4.9 and A2.7).
+
+| In shoplab-suite                          | In shoplab-suite-py                                               | Who does it | Lesson |
+| ----------------------------------------- | ----------------------------------------------------------------- | ----------- | ------ |
+| `helpers/account-pool.ts`                 | `shoplab_suite/helpers/account_pool.py`                           | You         | A2.7   |
+| `test.info().parallelIndex`, a number     | `worker_number(worker_id)`: `gw3` is 3, `master` is 0             | You, xdist  | A2.7   |
+| `config.workers`                          | `worker_count`, from `PYTEST_XDIST_WORKER_COUNT`                  | xdist       | A2.7   |
+| The `seed` project, `tests/seed.setup.ts` | The autouse session fixture `account_pool` in `tests/conftest.py` | You         | A2.7   |
+| Runs once, before every worker            | `FileLock` in the run's shared folder, and a mark that it is done | filelock    | A2.7   |
+| `helpers/seed-pool.ts`                    | `shoplab_suite/helpers/seed_pool.py`                              | You         | A2.7   |
+| `ListFile`, `{ name, mimeType, buffer }`  | `FilePayload`, a dictionary with the same three keys              | Playwright  | A2.7   |
+| `multipart: { list }`                     | `multipart={"list": shopping_list}`                               | Playwright  | A2.7   |
+| `Buffer.alloc(100_001)`                   | `bytes(100_001)`                                                  | Python      | A2.7   |
+| `test.info().outputPath(name)`            | `tmp_path / name`: the test's own temporary folder                | pytest      | A2.7   |
+| `helpers/pdf-text.ts`, pdf-parse          | `shoplab_suite/helpers/pdf_text.py`, pypdf                        | You         | A2.7   |

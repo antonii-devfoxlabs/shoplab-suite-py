@@ -5,7 +5,6 @@ from playwright.sync_api import APIRequestContext
 
 from shoplab_suite.api.accounts_api import AccountsApi
 from shoplab_suite.api.api_error import read_error
-from shoplab_suite.api.cart_api import CartApi
 from shoplab_suite.api.expect_status import expect_status
 from shoplab_suite.api.orders_api import (
     OrderRequest,
@@ -15,8 +14,8 @@ from shoplab_suite.api.orders_api import (
 )
 from shoplab_suite.helpers.cart import add_to_cart
 from shoplab_suite.helpers.customers import (
-    CUSTOMER_PASSWORD,
     Customer,
+    sign_in_own_customer,
     sign_up_customer,
 )
 
@@ -42,10 +41,14 @@ def checkout_details(**changes: str) -> OrderRequest:
 class TestOrdersApi:
     def test_a_new_customer_has_no_orders_yet(
         self,
-        customer: Customer,
+        api_request: APIRequestContext,
     ) -> None:
+        # Arrange: only a new customer has no orders, so this test signs
+        # one up even when there is an account pool
+        sign_up_customer(api_request)
+
         # Act
-        response = OrdersApi(customer.request).list()
+        response = OrdersApi(api_request).list()
 
         # Assert
         expect_status(response, 200)
@@ -60,7 +63,7 @@ class TestOrdersApi:
         accounts_api.sign_out()
 
         # Act
-        sign_in = accounts_api.sign_in(customer.email, CUSTOMER_PASSWORD)
+        sign_in = accounts_api.sign_in(customer.email, customer.password)
 
         # Assert
         expect_status(sign_in, 200)
@@ -149,9 +152,14 @@ class TestPhoneRuleAtCheckout:
 
     @pytest.mark.parametrize("phone", REFUSED_PHONES)
     def test_refuses(self, customer: Customer, phone: str) -> None:
-        # Arrange
+        # Arrange: the account may hold orders of earlier tests, so count
+        # them first. The Desk Mat stays in the cart after the test: the
+        # next test's customer fixture places it and cancels the order.
         orders_api = OrdersApi(customer.request)
-        item_id = add_to_cart(customer.request, 11)
+        add_to_cart(customer.request, 11)
+        before = orders_api.list()
+        expect_status(before, 200)
+        orders_before = read_orders(before)
 
         # Act
         placed = orders_api.place(checkout_details(phone=phone))
@@ -164,11 +172,7 @@ class TestPhoneRuleAtCheckout:
         assert list(error.fields) == ["phone"]
         orders = orders_api.list()
         expect_status(orders, 200)
-        assert read_orders(orders) == []
-
-        # Clean up
-        removed = CartApi(customer.request).remove(item_id)
-        expect_status(removed, 200)
+        assert len(read_orders(orders)) == len(orders_before)
 
 
 @pytest.mark.sl8
@@ -177,14 +181,15 @@ class TestWhatTheOrdersApiRefuses:
         self,
         api_request: APIRequestContext,
     ) -> None:
-        # Arrange: Ana places an order, then a second customer signs up
+        # Arrange: two accounts with two roles. Ana places an order, then
+        # the second customer signs in on the same request context
         orders_api = OrdersApi(api_request)
-        email = sign_up_customer(api_request)
+        ana = sign_in_own_customer(api_request, "customer")
         add_to_cart(api_request, 11)
         placed = orders_api.place(checkout_details())
         expect_status(placed, 201)
         order_id = read_order(placed).id
-        sign_up_customer(api_request)
+        sign_in_own_customer(api_request, "second-customer")
 
         # Act
         response = orders_api.cancel(order_id)
@@ -192,7 +197,7 @@ class TestWhatTheOrdersApiRefuses:
         # Assert
         expect_status(response, 404)
         assert read_error(response).code == "not_found"
-        sign_in = AccountsApi(api_request).sign_in(email, CUSTOMER_PASSWORD)
+        sign_in = AccountsApi(api_request).sign_in(ana.email, ana.password)
         expect_status(sign_in, 200)
         read = orders_api.read(order_id)
         expect_status(read, 200)

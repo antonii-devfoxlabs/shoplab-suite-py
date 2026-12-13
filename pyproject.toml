@@ -3,8 +3,10 @@ name = "shoplab-suite-py"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
+    "filelock==4.5.3",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
+    "pypdf==7.3.1",
     "pytest-html==4.2.0",
     "pytest-playwright==0.10.0",
     "pytest-timeout==2.4.0",
@@ -56,6 +58,8 @@ markers = [
     "sl7: story SL-7, Checkout",
     "sl8: story SL-8, Orders",
     "sl9: story SL-9, On every page",
+    "sv7: requirement SV-7 of the services, a shopping list",
+    "sv8: requirement SV-8 of the services, a quote",
     "smoke: a few fast tests of the main road, run first (lesson 10.8)",
 ]
 

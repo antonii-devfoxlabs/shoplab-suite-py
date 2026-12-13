@@ -1,8 +1,8 @@
 import os
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import HttpUrl, SecretStr
+from pydantic import HttpUrl, SecretStr, StringConstraints
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The suite's folder. The settings files are found from here, wherever
@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     customer_email: str | None = None
     customer_password: SecretStr | None = None
     allow_sign_up: Literal["yes", "no"] | None = None
+    account_pool: (
+        Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]+$")] | None
+    ) = None
+    account_pool_password: SecretStr | None = None
 
 
 # The layers, from the bottom up: the environment's file, your .env, the
@@ -57,6 +61,9 @@ runs_on_ci = bool(os.environ.get("CI"))
 # This worker's name in a parallel run: gw0, gw1 and so on (lesson
 # A1.17). A run with no workers calls itself master, as xdist does.
 worker_id = os.environ.get("PYTEST_XDIST_WORKER", "master")
+
+# How many workers this run started; 1 when it started none
+worker_count = int(os.environ.get("PYTEST_XDIST_WORKER_COUNT", "1"))
 
 # From the terminal, pydantic-settings reads only the fields' names. A
 # misspelt name there would be ignored, and nothing would say so. So

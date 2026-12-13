@@ -1,4 +1,4 @@
-from playwright.sync_api import APIRequestContext, APIResponse
+from playwright.sync_api import APIRequestContext, APIResponse, FilePayload
 
 from shoplab_suite.api.shop_model import ShopModel
 
@@ -51,3 +51,25 @@ class CartApi:
 
     def remove(self, item_id: int) -> APIResponse:
         return self.request.delete(f"/api/v1/cart/items/{item_id}")
+
+    # Sends a shopping list as the field "list" of a form, as a browser
+    # sends a file (the services only, SV-7). A FilePayload is a file the
+    # test sends: its name, its type, and its bytes.
+    def upload_list(self, shopping_list: FilePayload) -> APIResponse:
+        return self.request.post(
+            "/api/v1/cart/list",
+            multipart={"list": shopping_list},
+        )
+
+    # Gives this cart its own value of the quote setting. Only this cart
+    # sees it; the shop's copy does not change (the services only, SV-9)
+    def set_own_quote_download(self, allowed: bool) -> APIResponse:
+        return self.request.put(
+            "/api/v1/cart/settings",
+            data={"quoteDownload": allowed},
+        )
+
+    # The cart as a PDF file: the response's body is the file's bytes
+    # (the services only, SV-8)
+    def quote(self) -> APIResponse:
+        return self.request.get("/api/v1/cart/quote")

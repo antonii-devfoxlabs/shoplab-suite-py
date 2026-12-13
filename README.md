@@ -44,7 +44,10 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/api/test_catalogue.py`             | The products API: search, each name a subtest, name order, with no browser                                |
 | `tests/api/test_catalogue_pages.py`       | The products API's pages: five products a page, the page picked by a seed                                 |
 | `tests/api/test_cart.py`                  | The cart API: add, change, remove; out of stock; its shape                                                |
-| `tests/api/test_orders.py`                | The orders API, and the phone rule at checkout, per new customer                                          |
+| `tests/api/test_orders.py`                | The orders API, and the phone rule at checkout, on the worker's own customer                              |
+| `tests/api/test_cart_files.py`            | The services' files: a shopping list uploaded, a quote downloaded to a temporary folder (A2.7)            |
+| `test-data/`                              | Files the tests upload, kept byte for byte as a program saved them (A2.7)                                 |
+| `.gitattributes`                          | Keeps `test-data/` byte for byte: Git never changes its line ends (A2.7)                                  |
 | `tests/**/__init__.py`                    | Empty: two test files in two folders may share a name                                                     |
 | `shoplab_suite/`                          | The framework: every layer under the tests, one package (A2.2)                                            |
 | `shoplab_suite/__init__.py`               | Runs first: has pytest explain the failed asserts of the helpers                                          |
@@ -58,7 +61,10 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `shoplab_suite/api/api_error.py`          | The body of every error of the shop's API, `ApiError`, and `read_error` (A2.4)                            |
 | `shoplab_suite/api/expect_status.py`      | The status check, `expect_status`: path, statuses, the shop's reason (A2.6)                               |
 | `shoplab_suite/helpers/cart.py`           | A shared step: put a product in the cart through the API                                                  |
-| `shoplab_suite/helpers/customers.py`      | The `Customer` type; new invented customers, unique emails; cancel orders; a login file per worker        |
+| `shoplab_suite/helpers/account_pool.py`   | The account pool: each worker's accounts by its number, from its worker id (A2.7)                         |
+| `shoplab_suite/helpers/seed_pool.py`      | Signs up the pool's missing accounts, through the API (A2.7)                                              |
+| `shoplab_suite/helpers/pdf_text.py`       | The text of a PDF file, with pypdf (A2.7)                                                                 |
+| `shoplab_suite/helpers/customers.py`      | The `Customer` type; the worker's own customer or a new one; clean an account; a login file per worker    |
 | `shoplab_suite/pages/catalogue_page.py`   | A page object: the catalogue's parts, and what a shopper does there                                       |
 | `shoplab_suite/pages/product_page.py`     | A page object: the product page's parts and its Add to Cart                                               |
 | `shoplab_suite/components/site_header.py` | A component object: the header on every page, with the cart badge                                         |
@@ -132,6 +138,11 @@ the services.
 Lesson A2.6 makes every red explain itself: one status check,
 `expect_status`, quotes the shop's reason; the checkout form's three
 checks are soft; and the search test checks each name in a subtest.
+Lesson A2.7 shares data across the workers. An account pool gives each
+worker accounts of its own, picked by its worker id; the run signs up
+the missing ones once, under a file lock, before any test signs in.
+It translates the services' file tests: a shopping list uploaded, and
+a quote saved in the test's own temporary folder.
 
 ## Run it
 
@@ -211,6 +222,7 @@ run would use, after every layer.
 | `a2-l4`    | Lesson A2.4: the API clients and their models          |
 | `a2-l5`    | Lesson A2.5: the settings, read once and checked       |
 | `a2-l6`    | Lesson A2.6: reds that explain themselves              |
+| `a2-l7`    | Lesson A2.7: an account pool, seeded once, and files   |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only

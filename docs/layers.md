@@ -152,6 +152,33 @@ must be in the red itself (lessons 2.3.8 and A2.6):
   shared steps and attaches the data it sent. pytest has neither on its
   own; lesson A2.10 gives the suite a report that has them.
 
+## Data across workers
+
+Every worker is a process of its own, and the shop is one for all of
+them (lessons 2.4.3, 2.7.2 and A2.7). What two workers could both
+change is given to each worker apart, and what must happen once per run
+happens under a lock:
+
+- **An account per worker.** With `SHOPLAB_ACCOUNT_POOL` and its
+  password set, a test's `customer` is its worker's own account,
+  `<pool>.worker-<n>.<role>@example.com`. The number comes from the
+  worker id: `gw3` is 3, and a run with no workers, `master`, is 0.
+  Without a pool, each test signs up a new invented customer.
+- **Clean before, not after.** The `customer` fixture places what an
+  earlier test left in the cart and cancels every open order before the
+  test starts (lesson 2.4.4). No test removes a line from a pooled
+  account's cart: the next test's fixture cleans it.
+- **Once per run, under a lock.** pytest has no setup project, and
+  every worker runs a session fixture. The autouse `account_pool`
+  fixture in `tests/conftest.py` takes a `FileLock` in the folder all
+  the run's workers share, the parent of each worker's temporary
+  folder. The first worker seeds the pool and leaves a mark; the others
+  wait, find the mark, and go on.
+- **A file a test saves goes to its own `tmp_path`.** pytest makes a
+  new folder for each test, inside its worker's folder, and keeps the
+  last three runs. Never a fixed path, and never `test-results/`, which
+  pytest-playwright empties at each worker's first test.
+
 ## Gherkin: tried on a branch, not used here
 
 Lesson A2.3 tried Gherkin with pytest-bdd on the branch
