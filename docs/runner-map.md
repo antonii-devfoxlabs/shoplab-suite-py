@@ -184,3 +184,23 @@ first name, so the layers live in one package, and the fixtures in a
 | `extend` that swaps `customerRequest`           | A fixture of the same name in `tests/ui/conftest.py`          | pytest       | A2.2   |
 | `type Customer` in a fixtures file              | `class Customer` in `shoplab_suite/helpers/customers.py`      | Python       | A2.2   |
 | The lint's layer rule in `.oxlintrc.json`       | `tests/test_code_rules.py`, and Ruff's `TID252`               | pytest, Ruff | A2.2   |
+
+## Gherkin, on the branch `bdd-prototype`
+
+Both suites tried Gherkin on a branch of that name and keep it there
+(lessons 2.2.7, 2.2.8 and A2.3). The TypeScript prototype turns each
+scenario into a spec file before the run; pytest-bdd makes the test
+while pytest collects, and finds each step as a fixture.
+
+| In shoplab-suite                           | In shoplab-suite-py                                        | Who does it | Lesson |
+| ------------------------------------------ | ---------------------------------------------------------- | ----------- | ------ |
+| playwright-bdd 9.2.1                       | pytest-bdd 9.0.1                                           | You, uv     | A2.3   |
+| `features/orders.feature`, tag `@SL-8`     | The same scenario, tag `@sl8`: a tag becomes a marker      | pytest-bdd  | A2.3   |
+| `defineBddConfig({ features, steps })`     | `bdd_features_base_dir`, and `scenarios("orders.feature")` | pytest-bdd  | A2.3   |
+| `bddgen` and the folder `.features-gen`    | Nothing: `scenarios()` makes the tests at collection       | pytest-bdd  | A2.3   |
+| `createBdd(test)`: `Given`, `When`, `Then` | `@given`, `@when`, `@then` from `pytest_bdd`               | pytest-bdd  | A2.3   |
+| A step asks for the shop's fixtures        | A step is a fixture, and asks for fixtures by name         | pytest      | A2.3   |
+| `{string}`, a Cucumber expression          | `parsers.parse('the order says "{status}"')`               | pytest-bdd  | A2.3   |
+| The keyword does not count                 | The keyword counts; `And` and `But` take the one above     | pytest-bdd  | A2.3   |
+| `Missing step definitions`, before any run | `StepDefinitionNotFoundError`, when the test runs          | pytest-bdd  | A2.3   |
+| `Multiple definitions matched`, no run     | No error: one of the steps runs                            | pytest-bdd  | A2.3   |

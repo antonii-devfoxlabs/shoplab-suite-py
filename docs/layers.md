@@ -63,3 +63,26 @@ and `shoplab_suite/components/`, and fails when one of them imports
 from `tests`, a `conftest.py` or `shoplab_suite.helpers`. The suite's
 plugin is in the core, below them, so the rule leaves it out. Ruff's TID252 refuses a relative import that
 climbs a folder, so each import names its layer in full.
+
+## Gherkin: tried on a branch, not used here
+
+Lesson A2.3 tried Gherkin with pytest-bdd on the branch
+`bdd-prototype`, as lesson 2.2.7 did in the TypeScript suite with
+playwright-bdd. The order cancel test became a scenario in
+`features/orders.feature`, and its steps ran on the suite's own
+fixtures. It stays on that branch, for the reason the TypeScript
+suite's `docs/layers.md` gives:
+
+- Everyone who writes or changes the tests writes code. The product
+  owner agrees a story's examples with the team before it is built,
+  and that talk is where the value is; nobody else writes or reviews
+  the scenario files.
+- pytest-bdd needs no command that generates the tests, but it still
+  adds a second file for each test's words, steps whose keyword and
+  words must match them exactly, and a dependency. A missing step is
+  found only when its test runs, and a red points at the step's code,
+  not at the line of the scenario.
+
+The agreed examples become tests whose names use the shop's words,
+marked with their story (`sl8`). Look at Gherkin again when people
+who do not write code write or review the scenarios of every story.

@@ -20,7 +20,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `README.md`                               | This file                                                                                                 |
 | `docs/runner-map.md`                      | Each job of Playwright Test, and who does it here (A1.1)                                                  |
-| `docs/layers.md`                          | The suite's layers, the package, how the fixtures are built (A2.2)                                        |
+| `docs/layers.md`                          | The suite's layers, the package, how the fixtures are built, Gherkin (A2.2–3)                             |
 | `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                         |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                      |
 | `conftest.py`                             | How every run is set up: the suite's plugins, settings from `.env`, English pages, deadlines              |
@@ -110,7 +110,9 @@ into a `conftest.py` per folder of tests. The customer fixture, written
 twice before, is written once in `tests/conftest.py`, and
 `tests/ui/conftest.py` swaps in the page's own request for it. A test
 in `tests/test_code_rules.py` checks the layer rule, and
-`docs/layers.md` maps the layers.
+`docs/layers.md` maps the layers. Lesson A2.3 tries Gherkin with
+pytest-bdd on the branch `bdd-prototype`, and `docs/layers.md` says why
+the suite does not use it.
 
 ## Run it
 
@@ -183,6 +185,7 @@ shop, or to sign in to an account that already exists, copy
 | `a1`       | The end of Part 1, The Level 1 Suite in Python         |
 | `a2-l1`    | Lesson A2.1: the suite's own plugin, `plugins/seed.py` |
 | `a2-l2`    | Lesson A2.2: one package, a `conftest.py` per folder   |
+| `a2-l3`    | Lesson A2.3: why the suite does not use Gherkin        |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only
