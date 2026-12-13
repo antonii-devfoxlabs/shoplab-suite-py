@@ -49,8 +49,8 @@ Using --randomly-seed=2747454368
 - **A test red only after another test** reads something an earlier
   test on its worker left behind: a module-level dictionary, a cache
   (lesson 2.6.4). With `-n 0` and the red seed it is red every run.
-- pytest-randomly also calls `random.seed()` with its seed before every
-  test. The suite's `random` fixture does not use that module: it has
+- pytest-randomly also calls `random.seed()` before every test, with a
+  number made from its seed and the test's id. The suite's `random` fixture does not use that module: it has
   its own `Random`, and its own seed, `--shoplab-seed` (lesson A2.1).
   The order and the data stay two dials: change one at a time.
 
