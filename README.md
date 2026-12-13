@@ -231,7 +231,7 @@ that folder first. Open a trace with
 
 Every run also writes two records to `report/`: JUnit XML for
 machines, and Allure's results for people. To see the report, run
-`npx allure@3.34.1 generate` (it needs Node.js) and double-click
+`npx allure@3.34.1 generate --clean` (it needs Node.js) and double-click
 `report/allure/index.html`: every test with its verdict, and for a
 failed test its error, its steps, its seed and the page as it was
 (`docs/reports.md`).

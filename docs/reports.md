@@ -39,7 +39,7 @@ first. To see the report, write it, then double-click
 `report/allure/index.html`:
 
 ```bash
-npx allure@3.34.1 generate
+npx allure@3.34.1 generate --clean
 ```
 
 `generate` reads `allurerc.yaml`: where the results are, where the

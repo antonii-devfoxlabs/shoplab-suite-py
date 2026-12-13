@@ -113,7 +113,7 @@ each row into this suite.
 | Follow the `import` of a fixture      | `--fixtures`, `--fixtures-per-test`         | pytest                  | A1.7         |
 | `console.log` shows in the output     | `-s`, to see what tests print               | pytest                  | A1.7         |
 | `[setup]` first in every run          | `--setup-show`: `SETUP S shared_customer`   | pytest                  | A1.12        |
-| `npx playwright show-report`          | `npx allure@3.34.1 generate`, then open `report/allure/index.html`; `playwright show-trace` | Allure Report, Playwright | A2.11, A1.16 |
+| `npx playwright show-report`          | `npx allure@3.34.1 generate --clean`, then open `report/allure/index.html`; `playwright show-trace` | Allure Report, Playwright | A2.11, A1.16 |
 | `--workers=2`                         | `-n 2`                                      | pytest-xdist            | A1.17        |
 | `--workers=1`                         | `-n 1`; `-n 0` for no workers at all        | pytest-xdist            | A1.17        |
 | A whole file per worker, the default  | `--dist loadfile`                           | pytest-xdist            | A1.17        |

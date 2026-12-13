@@ -91,7 +91,7 @@ jobs:
         # allurerc.yaml says where the results are, and where the report,
         # one HTML file, and the history with this run added go
         if: ${{ !cancelled() && hashFiles('report/allure-results/*') != '' }}
-        run: npx --yes allure@3.34.1 generate
+        run: npx --yes allure@3.34.1 generate --clean
 
       - name: Keep the report and the evidence
         if: ${{ !cancelled() && hashFiles('report/allure-results/*') != '' }}
