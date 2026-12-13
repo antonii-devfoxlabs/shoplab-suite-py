@@ -26,6 +26,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `docs/speed.md`                           | Speed: durations, distribution modes, a worker group, the last failed first, testmon (A2.10), shards (A2.14) |
 | `docs/reports.md`                         | Reports for machines and people: JUnit XML, Allure, the summary, the history (A2.11, A2.12)                  |
 | `docs/pipeline.md`                        | What every run is made of: the image, uv, Python and the packages, pinned; a planned upgrade (A2.13)         |
+| `docs/visual.md`                          | Screenshot comparison: the helper, the browser server, the review; the browser matrix (A2.15)                |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                         |
 | `allurerc.yaml`                           | Allure Report's settings: the results, the one-file report, the history (A2.11)                              |
 | `conftest.py`                             | How every run is set up: the suite's plugins, the shop's address, English pages, deadlines                   |
@@ -84,6 +85,12 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `shoplab_suite/plugins/flaky.py`          | Names each test that passed only on its rerun; `--fail-on-flaky` with workers too (A2.9)                     |
 | `shoplab_suite/plugins/evidence.py`       | A failed page test's report shows the page as it was when it failed (A2.11)                                  |
 | `scripts/summary.py`                      | The run's Summary page on GitHub, read from the JUnit XML (A2.12), of every shard (A2.14)                    |
+| `scripts/browser_server.py`               | Starts the browser server in Docker that draws every screenshot (A2.15)                                      |
+| `tests/visual/test_home.py`               | The home page, top to bottom, against its baseline, in the browser server's Chromium (A2.15)                 |
+| `tests/visual/conftest.py`                | The `expect_screenshot` fixture: the baselines' folder, the test's folder, `--update-baselines` (A2.15)      |
+| `tests/visual/baselines/`                 | The approved screenshots, one per check (A2.15)                                                              |
+| `shoplab_suite/helpers/visual.py`         | The screenshot check: Playwright Test's waiting, pixelmatch's count, actual, expected and diff (A2.15)        |
+| `shoplab_suite/plugins/visual.py`         | The option `--update-baselines` (A2.15)                                                                      |
 | `shoplab_suite/*/__init__.py`             | Empty: make `pages`, `components`, `api`, `helpers` and `plugins` packages inside it                         |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
@@ -205,6 +212,16 @@ one list by one seed, and each shard's accounts carry its number.
 their results into one summary and one Allure report. `docs/speed.md`
 holds the numbers, and why every push still runs on one machine.
 
+Lesson A2.15 gives the suite what Playwright Test has and Python does
+not. A helper compares a screenshot with its baseline, with pixelmatch
+and Playwright Test's waiting, and `--update-baselines` writes it
+again; the browser server of `scripts/browser_server.py` draws every
+picture, and the pipeline's `visual` job runs the visual tests. The
+`browsers` job runs the UI tests in Firefox, WebKit and an emulated
+phone, one pytest run each. `docs/visual.md` holds the review, and
+`docs/runner-map.md` what stands in for projects, UI mode, component
+tests and merged reports.
+
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -251,6 +268,16 @@ To run one shard of three, as one machine of `shards.yml` does, add
 `--splits 3 --group 1` and one seed for every shard, for example
 `--randomly-seed=7`. After you add tests, `--store-durations` writes
 `.test_durations` again (`docs/speed.md`).
+
+The visual tests compare screenshots drawn by one browser, the browser
+server's. Start it in a second terminal with
+`uv run python scripts/browser_server.py` (it needs Docker), and put
+`SHOPLAB_BROWSER_SERVER=ws://127.0.0.1:3000/` before the command:
+`SHOPLAB_BROWSER_SERVER=ws://127.0.0.1:3000/ uv run pytest tests/visual`.
+Without it they are skipped. After a change you meant, review the diff,
+then add `--update-baselines` (`docs/visual.md`). To run the UI tests
+in another engine, name its browser and its device:
+`uv run pytest tests/ui --browser firefox --device "Desktop Firefox"`.
 
 A failed test leaves a screenshot of its last page and a trace in
 `test-results/`, in a folder named after the test. Every run empties
@@ -317,6 +344,7 @@ run would use, after every layer.
 | `a2-l12`   | Lesson A2.12: the summary and the history on GitHub    |
 | `a2-l13`   | Lesson A2.13: a pinned image, uv and Python            |
 | `a2-l14`   | Lesson A2.14: shards by duration, one joined report    |
+| `a2-l15`   | Lesson A2.15: screenshots, the browser matrix          |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only

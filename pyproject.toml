@@ -8,6 +8,11 @@ dependencies = [
     # report people open, as the html reporter (lesson A2.11)
     "allure-pytest==2.16.2",
     "filelock==4.5.3",
+    # Python has no toHaveScreenshot. Pillow opens the screenshots, and
+    # pixelmatch counts the pixels that differ, with the same threshold
+    # Playwright Test uses (lesson A2.15)
+    "pillow==13.0.0",
+    "pixelmatch==0.4.0",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "pypdf==7.3.1",

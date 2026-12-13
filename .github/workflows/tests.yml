@@ -137,6 +137,131 @@ jobs:
           path: report/history.jsonl
           retention-days: 1
 
+  visual:
+    # The visual tests (lessons 2.9.1 and A2.15, docs/visual.md). Their
+    # baselines were drawn by the Linux browser of Playwright's browser
+    # server, so this job starts that server here, in Docker, and the
+    # tests connect to it. No image of our own: the job needs Docker, and
+    # the browser lives in the server. Against the deployed shop, as a
+    # guest, like the test job
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the suite's code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.15"
+
+      - name: Install Python and the packages
+        run: uv sync --locked
+
+      - name: Start the browser server
+        # The image and version of scripts/browser_server.py, in the
+        # background: the steps below connect to it
+        run: uv run python scripts/browser_server.py --detach
+
+      - name: Wait for the browser server
+        # Up to two minutes: npx downloads Playwright before it serves.
+        # curl succeeds on any answer, so the loop ends once it listens
+        run: >-
+          timeout 120 sh -c
+          'until curl -s -o /dev/null http://127.0.0.1:3000/;
+          do sleep 1; done'
+
+      - name: Run the visual tests
+        run: uv run pytest tests/visual --reruns 1 --fail-on-flaky
+        env:
+          SHOPLAB_BROWSER_SERVER: ws://127.0.0.1:3000/
+
+      - name: Keep the pictures
+        # A red screenshot leaves actual, expected and diff in
+        # test-results/, for the review in docs/visual.md
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  browsers:
+    # The browser matrix (lessons 2.8.7 and A2.15): the UI tests in
+    # Firefox, in WebKit and on an emulated phone. At night, by the
+    # button, and on a pull request labelled browsers, as in the
+    # TypeScript suite. A pytest run has one device, so each is a run of
+    # its own: three jobs, one after another (max-parallel), so two never
+    # sign in to one pool account at once (lesson A2.14)
+    if: >-
+      !cancelled() && (
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'browsers'))
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - name: firefox
+            browser: firefox
+            device: Desktop Firefox
+          - name: webkit
+            browser: webkit
+            device: Desktop Safari
+          # WebKit with a phone's screen, touch and user agent: an
+          # emulated iPhone, not a phone (lesson 2.8.7)
+          - name: phone
+            browser: webkit
+            device: iPhone SE (3rd gen)
+    # The image of the test job: it holds every browser (lesson A2.13)
+    container:
+      image: "mcr.microsoft.com/playwright/python:v1.65.3-noble@sha256:\
+        480ed4660a817474a498c4d4f8cd58871a6d4354e57aa048d8ed53c3f2cc17f6"
+      options: --ipc=host
+    steps:
+      - name: Get the suite's code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.15"
+
+      - name: Install Python and the packages
+        run: uv sync --locked
+
+      - name: Run the UI tests in ${{ matrix.name }}
+        # --device on the command line wins over the one in addopts
+        run: >-
+          uv run pytest tests/ui
+          --browser ${{ matrix.browser }} --device "${{ matrix.device }}"
+          --reruns 1 --fail-on-flaky -m "not quarantine"
+        env:
+          # Firefox will not start as root in a home folder that belongs
+          # to another user, the runner's: the TypeScript suite's job
+          # met this, and Firefox's own error names this fix
+          HOME: /root
+          SHOPLAB_ALLOW_SIGN_UP: ${{ vars.SHOPLAB_ALLOW_SIGN_UP }}
+
+      - name: Write the summary
+        if: ${{ !cancelled() && hashFiles('report/junit.xml') != '' }}
+        run: >-
+          uv run python scripts/summary.py report/junit.xml
+          >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: browsers-${{ matrix.name }}
+          path: report/
+          retention-days: 30
+
   history:
     # After a push to main and every night, this run's line goes onto the
     # branch history, which keeps the last 30 runs. A pull request's run

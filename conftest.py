@@ -10,13 +10,14 @@ from shoplab_suite.settings import settings
 
 # Plugins of the suite's own, loaded before any test is collected:
 # random numbers from a seed (lesson A2.1), the quarantine check,
-# --fail-on-flaky across workers (lesson A2.9), and the failed page in
-# the report (lesson A2.11)
+# --fail-on-flaky across workers (lesson A2.9), the failed page in the
+# report (lesson A2.11), and --update-baselines (lesson A2.15)
 pytest_plugins = [
     "shoplab_suite.plugins.seed",
     "shoplab_suite.plugins.quarantine",
     "shoplab_suite.plugins.flaky",
     "shoplab_suite.plugins.evidence",
+    "shoplab_suite.plugins.visual",
 ]
 
 # Every retrying assertion keeps reading for 5 seconds, as
@@ -41,6 +42,21 @@ def pytest_configure(config: pytest.Config) -> None:
 @pytest.fixture(scope="session")
 def base_url() -> str:
     return str(settings.url)
+
+
+# A remote browser, as connectOptions in the TypeScript suite's config
+# (lessons 2.8.8 and A2.15). pytest-playwright connects every browser to
+# the server this fixture names, and starts one here when it gives None.
+# expose_network sends the browser's requests for localhost back to this
+# computer, so a browser in a container still reaches a local shop.
+@pytest.fixture(scope="session")
+def connect_options() -> dict[str, str] | None:
+    if settings.browser_server is None:
+        return None
+    return {
+        "endpoint": settings.browser_server,
+        "expose_network": "<loopback>",
+    }
 
 
 @pytest.fixture(scope="session")

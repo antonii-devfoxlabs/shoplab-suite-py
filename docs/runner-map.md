@@ -87,6 +87,8 @@ each row into this suite.
 | `projects`: setup, `dependencies`           | A session fixture, `shared_customer`: once per worker           | pytest            | A1.12, A1.17 |
 | `devices["Desktop Chrome"]`                 | `--device` in `addopts`                                         | pytest-playwright | A1.13        |
 | A project per browser                       | `--browser`, once per browser                                   | pytest-playwright | A1.13        |
+| A project with its own device               | A pytest run per device: `--browser` and `--device` together    | pytest-playwright | A2.15        |
+| `connectOptions`, a browser server          | The fixture `connect_options` in `conftest.py`                  | pytest-playwright | A2.15        |
 | `parseEnv` of `.env`, `config/<env>.env`    | `_env_file=` of `Settings`, in `shoplab_suite/settings.py`      | pydantic-settings | A2.5         |
 | `process.env`, in `config/settings.ts` only | `os.environ`, in `shoplab_suite/settings.py` only               | Ruff, TID251      | A2.5         |
 
@@ -371,3 +373,21 @@ What each run is made of, pinned, in TypeScript and in Python (lessons
 | `npx playwright install --with-deps` in images | Already in the image, for its Playwright version        | Microsoft      | A2.13  |
 | A second image for Firefox and WebKit          | The same image: it holds every engine                   | Microsoft      | A2.13  |
 | Half an upgrade, red in the pipeline           | Red first in `tests/test_code_rules.py`                 | The suite      | A2.13  |
+
+## What Playwright Test has and Python does not
+
+The runner's own features, and what stands in for each here (lesson
+A2.15, `docs/visual.md`).
+
+| In shoplab-suite                              | In shoplab-suite-py                                                | Who does it             | Lesson |
+| --------------------------------------------- | ------------------------------------------------------------------ | ----------------------- | ------ |
+| `expect(page).toHaveScreenshot("home.png")`   | `expect_screenshot(page, "home.png")`, a fixture of `tests/visual` | The suite, pixelmatch   | A2.15  |
+| `snapshotPathTemplate`                        | `BASELINES` in `tests/visual/conftest.py`                          | The suite               | A2.15  |
+| `--update-snapshots`                          | `--update-baselines`, from `plugins/visual.py`                     | The suite               | A2.15  |
+| `toHaveScreenshot: { threshold: 0.1 }`        | `THRESHOLD = 0.1` in `helpers/visual.py`                           | pixelmatch              | A2.15  |
+| The visual project, Chromium only             | `pytest.mark.only_browser("chromium")` in the test file            | pytest-playwright       | A2.15  |
+| `npm run browser-server`                      | `uv run python scripts/browser_server.py`, the same server         | Docker, Playwright      | A2.15  |
+| The projects `firefox`, `webkit`, `phone`     | Three runs: `--browser` with `--device`, the `browsers` job        | pytest-playwright       | A2.15  |
+| UI mode, `npx playwright test --ui`           | Not translated: `--headed`, `PWDEBUG=1`, `show-trace` (A1.4, A1.16) | Playwright              | A2.15  |
+| Component tests                               | None here: they stay with the components, in shoplab-services      | Vitest, in that project | A2.15  |
+| `merge-reports`                               | `scripts/summary.py` with many files, one Allure report            | The suite, Allure       | A2.14  |

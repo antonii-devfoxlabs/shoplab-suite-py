@@ -44,6 +44,12 @@ class Settings(BaseSettings):
         Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]+$")] | None
     ) = None
     account_pool_password: SecretStr | None = None
+    # A Playwright browser server that draws every page, as
+    # ws://127.0.0.1:3000/ (lessons 2.8.8 and A2.15). Empty: each worker
+    # starts a browser on this computer
+    browser_server: (
+        Annotated[str, StringConstraints(pattern=r"^wss?://")] | None
+    ) = None
 
 
 # The layers, from the bottom up: the environment's file, your .env, the

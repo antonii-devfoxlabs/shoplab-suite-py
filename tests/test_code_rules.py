@@ -4,6 +4,8 @@ import tokenize
 import tomllib
 from pathlib import Path
 
+from scripts import browser_server
+
 # Three rules of the TypeScript suite's .oxlintrc.json that neither Ruff
 # nor mypy can check here (lesson A1.15). These tests read the code of
 # the suite. They open no browser.
@@ -159,4 +161,17 @@ def test_every_ci_image_holds_the_locked_playwright() -> None:
     assert images == [], (
         f"uv.lock installs Playwright {locked_playwright()}, and these "
         f"images hold the browsers of another version: {', '.join(images)}"
+    )
+
+
+# The browser server's Playwright must share its first two numbers with
+# the one uv.lock installs, or every test that connects to it is refused
+# (lesson A2.15). An upgrade to 1.66 moves both in one pull request
+def test_the_browser_server_matches_the_locked_playwright() -> None:
+    server = browser_server.VERSION.split(".")[:2]
+    locked = locked_playwright().split(".")[:2]
+    assert server == locked, (
+        f"scripts/browser_server.py starts Playwright "
+        f"{browser_server.VERSION}, and uv.lock installs "
+        f"{locked_playwright()}"
     )
