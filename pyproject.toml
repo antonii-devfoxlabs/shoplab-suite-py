@@ -17,7 +17,9 @@ dependencies = [
     # --fail-on-flaky-tests in the TypeScript suite (lesson A2.9)
     "pytest-rerunfailures==16.7",
     "pytest-timeout==2.4.0",
-    "pytest-xdist==3.8.0",
+    # 3.9.0 or later: in 3.8.0, --dist loadgroup ignores the xdist_group
+    # marker under pytest 9.2, and gives no warning (lesson A2.10)
+    "pytest-xdist==3.9.0",
 ]
 
 [tool.pytest]
@@ -37,6 +39,8 @@ strict = true
 # Every run writes an HTML report to report/, as the html reporter of
 # its config (lesson 10.6). Not into test-results/: pytest-playwright
 # deletes that folder at each worker's first test (lesson A1.18).
+# --dist loadgroup hands out single tests as load does, and sends the
+# tests of one xdist_group to one worker (lesson A2.10).
 addopts = [
     "--device",
     "Desktop Chrome",
@@ -46,6 +50,8 @@ addopts = [
     "retain-on-failure",
     "-n",
     "auto",
+    "--dist",
+    "loadgroup",
     "--html",
     "report/index.html",
     "--self-contained-html",
@@ -75,6 +81,9 @@ markers = [
 dev = [
     "mypy==2.4.1",
     "pytest-repeat==0.9.4",
+    # --testmon runs only the tests that ran the code you changed. For
+    # your own computer: the pipeline runs every test (lesson A2.10)
+    "pytest-testmon==2.4.2",
     "ruff==0.17.6",
 ]
 

@@ -23,11 +23,12 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `docs/layers.md`                          | The layers, the package, the fixtures, the API clients, Gherkin, a red (A2.2–6)                           |
 | `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                         |
 | `docs/flakiness.md`                       | Flaky tests: burn-in and a new order (A2.8); reruns and quarantine (A2.9)                                 |
+| `docs/speed.md`                           | Speed: durations, distribution modes, a worker group, the last failed first, testmon (A2.10)              |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                      |
 | `conftest.py`                             | How every run is set up: the suite's plugins, the shop's address, English pages, deadlines                |
 | `uv.lock`                                 | The exact version of every package, written by uv                                                         |
 | `.python-version`                         | The Python the suite runs on: 3.14                                                                        |
-| `.gitignore`                              | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`, `report/`    |
+| `.gitignore`                              | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`, `report/`, … |
 | `.github/workflows/tests.yml`             | Runs the suite on every push and pull request, and every night (A1.18); burns in changed tests (A2.8)     |
 | `.env.example`                            | The settings the suite reads, with no values: copy it to `.env`                                           |
 | `config/web.env`, `config/services.env`   | Each shop's own settings: its address, and whether it has accounts (A2.5)                                 |
@@ -38,7 +39,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/ui/test_catalogue.py`              | The catalogue: search, categories and the Stationery order, pages, cards, a failing shop                  |
 | `tests/ui/test_product_page.py`           | The product page: badge, cart line, new tab                                                               |
 | `tests/ui/test_cart_quantity.py`          | The cart quantity: a new quantity, a new line total                                                       |
-| `tests/ui/test_account.py`                | Signed-in pages: the account and the orders, as the shared customer                                       |
+| `tests/ui/test_account.py`                | Signed-in pages: the account and the orders, as the shared customer, on one worker (A2.10)                |
 | `tests/ui/test_checkout.py`               | The checkout form, per new customer: an order, each empty field (soft)                                    |
 | `tests/ui/test_sign_up.py`                | A new customer signs up through the form                                                                  |
 | `tests/test_code_rules.py`                | Read the suite's code: no fixed sleep, no pause, no comment that silences a check, the layer rule         |
@@ -165,6 +166,13 @@ checks every one, and the pipeline's `quarantine` job runs them apart,
 out of the run's verdict. The branch `catalogue-pages` holds a flaky
 catalogue pages test, for the lesson.
 
+Lesson A2.10 makes the suite faster to work with. `--durations` shows
+where the time goes. Every run hands the tests out with
+`--dist loadgroup`, which keeps the account tests on one worker, so the
+shared customer signs in once. `--ff` runs the last failures first, and
+pytest-testmon runs only the tests that ran the code you changed, on
+your own computer. `docs/speed.md` holds the numbers and the limits.
+
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -198,6 +206,11 @@ Every run shares the tests out to workers, one per logical core of
 your computer (`-n auto` in `pyproject.toml`). To run without workers,
 for example to see what a test prints with `-s` or which fixtures run
 with `--setup-show`, add `-n 0`.
+
+To see where the time goes, add `--durations=5`: the five slowest
+phases of the run. While you work on a change,
+`uv run pytest --testmon` runs only the tests that ran the lines you
+changed; run every test before you push (`docs/speed.md`).
 
 A failed test leaves a screenshot of its last page and a trace in
 `test-results/`, in a folder named after the test. Every run empties
@@ -254,6 +267,7 @@ run would use, after every layer.
 | `a2-l7`    | Lesson A2.7: an account pool, seeded once, and files   |
 | `a2-l8`    | Lesson A2.8: a burn-in job, and a new order every run  |
 | `a2-l9`    | Lesson A2.9: reruns that hide nothing, and quarantine  |
+| `a2-l10`   | Lesson A2.10: durations, a worker group, testmon       |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only

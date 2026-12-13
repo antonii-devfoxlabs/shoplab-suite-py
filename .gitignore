@@ -11,3 +11,6 @@ playwright/.auth/
 test-results/
 # The HTML report of the last run (lesson A1.18)
 report/
+# What pytest-testmon knows about the last runs on this computer: which
+# test ran which code (lesson A2.10). Yours alone, like report/
+.testmondata*

@@ -70,9 +70,9 @@ each row into this suite.
 | `testDir: "./tests"`                      | `testpaths` in `pyproject.toml`                               | pytest            | A1.13        |
 | A typo in the config fails `tsc`          | `strict = true` in `pyproject.toml`                           | pytest            | A1.13        |
 | `workers`, unset: half the logical cores  | `-n auto` in `addopts`: a worker per logical core             | pytest-xdist      | A1.17        |
-| `fullyParallel: true`, one test at a time | `--dist load`, the default of `-n`                            | pytest-xdist      | A1.17        |
+| `fullyParallel: true`, one test at a time | `--dist load`; `--dist loadgroup` in `addopts` since A2.10    | pytest-xdist      | A1.17, A2.10 |
 | `timeout` (each test's deadline)          | `timeout = "30"` in `pyproject.toml`                          | pytest-timeout    | A1.8         |
-| `retries: 0`                              | Nothing: pytest never retries                                 | pytest            | A1.1         |
+| `retries: 0`                              | No `--reruns` on your computer; the pipeline reruns once      | pytest            | A1.1, A2.9   |
 | `expect: { timeout }`                     | `expect.set_options` in `conftest.py`                         | Playwright        | A1.8         |
 | `reporter: list`                          | pytest's own lines, `-v`                                      | pytest            | A1.4         |
 | `reporter: html`, `playwright-report/`    | `--html report/index.html --self-contained-html` in `addopts` | pytest-html       | A1.18        |
@@ -318,3 +318,19 @@ The TypeScript suite's retry and quarantine, in pytest (lessons 2.6.7,
 | `--grep-invert @quarantine`           | `-m "not quarantine"`                          | pytest                  | A2.9   |
 | `--grep @quarantine --repeat-each=10` | `-m quarantine --count=10`                     | pytest-repeat           | A2.9   |
 | `--pass-with-no-tests`                | `\|\| test $? -eq 5`                           | the shell               | A2.9   |
+
+## Speed
+
+The TypeScript suite's profile, ways of sharing out, last failures and
+selection, in pytest (lessons 2.7.1, 2.7.2, 2.7.7 and A2.10,
+`docs/speed.md`).
+
+| In shoplab-suite                          | In shoplab-suite-py                                  | Who does it    | Lesson |
+| ----------------------------------------- | ---------------------------------------------------- | -------------- | ------ |
+| `npm run profile`, the slowest tests      | `--durations=5`: the slowest setup, call, teardown   | pytest         | A2.10  |
+| `fullyParallel: true`, one test at a time | `--dist loadgroup`: single tests, and the groups     | pytest-xdist   | A2.10  |
+| `describe.configure({ mode: "default" })` | `pytest.mark.xdist_group("name")`, with `loadgroup`  | pytest-xdist   | A2.10  |
+| `--last-failed`                           | `--lf`; `--ff` runs them first, then the rest        | pytest         | A2.10  |
+| `--only-changed`, the changed files       | `--testmon`: the tests that ran the changed lines    | pytest-testmon | A2.10  |
+| `--list` with `--only-changed`            | `--testmon --co -q`                                  | pytest-testmon | A2.10  |
+| Test files that import a changed file     | Tests that ran a changed line, on your computer only | pytest-testmon | A2.10  |

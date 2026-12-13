@@ -5,10 +5,13 @@ from shoplab_suite.helpers.customers import CUSTOMER_FILE
 
 # Every test in this file starts signed in as the shared customer. The
 # first marker makes sure the sign-in has run; the second opens each
-# test's context from the file it saved.
+# test's context from the file it saved. The third sends the file's
+# tests to one worker, so the sign-in runs once in a run, not once on
+# every worker that gets one of them (lesson A2.10).
 pytestmark = [
     pytest.mark.usefixtures("shared_customer"),
     pytest.mark.browser_context_args(storage_state=CUSTOMER_FILE),
+    pytest.mark.xdist_group("shared_customer"),
 ]
 
 
