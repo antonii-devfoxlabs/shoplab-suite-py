@@ -10,14 +10,14 @@ Python (lesson A2.2).
 | ------------------- | -------------------------------------------------- | ---------------------------------------------------- |
 | Tests               | What is checked, in the shop's words               | `tests/`, and the `conftest.py` files under it       |
 | Domain              | The shop's words: customers, orders, products      | Not yet: the values are in the tests and the helpers |
-| Page and API client | How to reach the shop: its pages, its API          | `shoplab_suite/pages/`, `shoplab_suite/components/`  |
+| Page and API client | How to reach the shop: its pages, its API          | `shoplab_suite/pages/`, `components/`, `api/`        |
 | Core                | What every test runs on: runner, browser, requests | pytest, pytest-playwright, `shoplab_suite/plugins/`  |
 | Configuration       | Where and how: the shop's address, time limits     | `pyproject.toml`, the root `conftest.py`, `.env`     |
 | Reporting           | What a run tells people: reports, traces           | pytest-html and `addopts` in `pyproject.toml`        |
 
 `shoplab_suite/helpers/` holds single steps that tests and fixtures
-share, such as putting a product in the cart through the API. Until
-the suite has API clients, they also send the requests.
+share, such as putting a product in the cart through the API. They
+send their requests through the API clients.
 
 ## One package for the framework
 
@@ -58,11 +58,39 @@ a page for a test:
 
 ## The layer rule, checked
 
-`tests/test_code_rules.py` reads the imports of `shoplab_suite/pages/`
-and `shoplab_suite/components/`, and fails when one of them imports
-from `tests`, a `conftest.py` or `shoplab_suite.helpers`. The suite's
+`tests/test_code_rules.py` reads the imports of `shoplab_suite/pages/`,
+`shoplab_suite/components/` and `shoplab_suite/api/`, and fails when
+one of them imports from `tests`, a `conftest.py` or
+`shoplab_suite.helpers`. The suite's
 plugin is in the core, below them, so the rule leaves it out. Ruff's TID252 refuses a relative import that
 climbs a folder, so each import names its layer in full.
+
+## How the API clients are written
+
+The same choices as the TypeScript suite's `docs/layers.md` (lessons
+2.2.9 and 2.2.10), in Python (lesson A2.4):
+
+- **One part of the API each.** A client knows the paths of one part
+  of the API: `shoplab_suite/api/cart_api.py` the cart's. A test that
+  uses two parts uses two clients.
+- **Responses out, statuses in the test.** A method sends one request
+  and hands back the response. The test checks the status, because a
+  status is often what an API test is about.
+- **Every response is read through a model.** `read_cart` checks the
+  response's shape at run time, with `model_validate_json`, then hands
+  the test a typed `Cart`. A field that is missing or of another type
+  stops the test there, and the message names the field.
+- **A model names the fields the suite reads.** A field the shop adds
+  is left out (`ShopModel`). The model is the type too, so the two
+  never disagree.
+- **What the suite sends is a model the suite owns** (`ShopRequest`).
+  mypy checks the code that builds it: a name the model does not have
+  is an error before any run. `model_dump(by_alias=True)` writes the
+  body in the shop's camelCase. It holds types, never the shop's
+  rules: a test must be able to send a request the shop refuses.
+- **Every request goes through a client.** The accounts, cart, orders
+  and products APIs each have one, so no test or helper writes a path
+  of the API itself.
 
 ## Gherkin: tried on a branch, not used here
 

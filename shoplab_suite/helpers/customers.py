@@ -5,6 +5,9 @@ from dataclasses import dataclass
 import pytest
 from playwright.sync_api import APIRequestContext
 
+from shoplab_suite.api.accounts_api import AccountsApi, SignUpDetails
+from shoplab_suite.api.orders_api import OrdersApi, read_orders
+
 # The password of every customer the suite signs up. A test that signs
 # in again reads it from here, so the copies always stay the same.
 CUSTOMER_PASSWORD = "practice-only"
@@ -45,33 +48,32 @@ def skip_sign_up_on_ci_unless_allowed() -> None:
 
 # A new invented customer, with an email no other test has used. Every
 # test that signs up starts here, so on CI it is skipped here too.
-def new_customer() -> dict[str, str]:
+def new_customer() -> SignUpDetails:
     skip_sign_up_on_ci_unless_allowed()
-    return {
-        "firstName": "Ana",
-        "lastName": "Lopez",
-        "email": f"ana.{uuid.uuid4()}@example.com",
-        "password": CUSTOMER_PASSWORD,
-    }
+    return SignUpDetails(
+        first_name="Ana",
+        last_name="Lopez",
+        email=f"ana.{uuid.uuid4()}@example.com",
+        password=CUSTOMER_PASSWORD,
+    )
 
 
 # Signs up a new invented customer through the API. The shop signs them
 # in at once, in the request context that sent the sign-up.
 def sign_up_customer(api_request: APIRequestContext) -> str:
     customer = new_customer()
-    response = api_request.post("/api/v1/auth/sign-up", data=customer)
+    response = AccountsApi(api_request).sign_up(customer)
     assert response.status == 201
-    return customer["email"]
+    return customer.email
 
 
 # Cancels every order of the signed-in customer that can still be
 # cancelled
 def cancel_open_orders(api_request: APIRequestContext) -> None:
-    response = api_request.get("/api/v1/orders")
+    orders_api = OrdersApi(api_request)
+    response = orders_api.list()
     assert response.status == 200
-    for order in response.json()["orders"]:
-        if order["canCancel"]:
-            cancelled = api_request.post(
-                f"/api/v1/orders/{order['id']}/cancel",
-            )
+    for order in read_orders(response):
+        if order.can_cancel:
+            cancelled = orders_api.cancel(order.id)
             assert cancelled.status == 200

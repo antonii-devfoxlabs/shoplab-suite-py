@@ -4,6 +4,7 @@ from collections.abc import Iterator
 import pytest
 from playwright.sync_api import APIRequestContext, Playwright
 
+from shoplab_suite.api.accounts_api import AccountsApi
 from shoplab_suite.helpers.customers import (
     CUSTOMER_FILE,
     Customer,
@@ -66,10 +67,7 @@ def shared_customer(playwright: Playwright, base_url: str) -> None:
             raise RuntimeError(
                 "SHOPLAB_CUSTOMER_PASSWORD is empty; see .env.example",
             )
-        sign_in = request_context.post(
-            "/api/v1/auth/sign-in",
-            data={"email": email, "password": password},
-        )
+        sign_in = AccountsApi(request_context).sign_in(email, password)
         assert sign_in.status == 200
     else:
         # No account in the settings: sign up a new invented customer

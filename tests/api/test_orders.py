@@ -1,8 +1,17 @@
 import uuid
 
 import pytest
-from playwright.sync_api import APIRequestContext, APIResponse
+from playwright.sync_api import APIRequestContext
 
+from shoplab_suite.api.accounts_api import AccountsApi
+from shoplab_suite.api.api_error import read_error
+from shoplab_suite.api.cart_api import CartApi
+from shoplab_suite.api.orders_api import (
+    OrderRequest,
+    OrdersApi,
+    read_order,
+    read_orders,
+)
 from shoplab_suite.helpers.cart import add_to_cart
 from shoplab_suite.helpers.customers import (
     CUSTOMER_PASSWORD,
@@ -12,26 +21,20 @@ from shoplab_suite.helpers.customers import (
 
 
 # Valid, invented checkout details, with a new idempotency key on every
-# call. A test passes only the fields it is about.
-def checkout_details(**changes: str) -> dict[str, str]:
-    return {
-        "deliveryMethod": "courier",
-        "fullName": "Ana Lopez",
-        "phone": "+44 20 7946 0000",
-        "addressLine": "1 Test Street",
-        "city": "London",
-        "postcode": "SW1A1AA",
-        "idempotencyKey": f"order-{uuid.uuid4()}",
-        **changes,
-    }
-
-
-# Places an order for what is in the cart, with the details given
-def place_order(
-    api_request: APIRequestContext,
-    details: dict[str, str],
-) -> APIResponse:
-    return api_request.post("/api/v1/orders", data=details)
+# call. A test passes only the fields it is about, by their snake_case
+# names. mypy checks the names below; the model refuses a change whose
+# name it does not have.
+def checkout_details(**changes: str) -> OrderRequest:
+    details = OrderRequest(
+        delivery_method="courier",
+        full_name="Ana Lopez",
+        phone="+44 20 7946 0000",
+        address_line="1 Test Street",
+        city="London",
+        postcode="SW1A1AA",
+        idempotency_key=f"order-{uuid.uuid4()}",
+    )
+    return OrderRequest.model_validate({**details.model_dump(), **changes})
 
 
 @pytest.mark.sl8
@@ -41,28 +44,26 @@ class TestOrdersApi:
         customer: Customer,
     ) -> None:
         # Act
-        response = customer.request.get("/api/v1/orders")
+        response = OrdersApi(customer.request).list()
 
         # Assert
         assert response.status == 200
-        assert response.json()["orders"] == []
+        assert read_orders(response) == []
 
     def test_a_customer_who_signs_in_again_can_read_the_orders(
         self,
         customer: Customer,
     ) -> None:
         # Arrange
-        customer.request.post("/api/v1/auth/sign-out")
+        accounts_api = AccountsApi(customer.request)
+        accounts_api.sign_out()
 
         # Act
-        sign_in = customer.request.post(
-            "/api/v1/auth/sign-in",
-            data={"email": customer.email, "password": CUSTOMER_PASSWORD},
-        )
+        sign_in = accounts_api.sign_in(customer.email, CUSTOMER_PASSWORD)
 
         # Assert
         assert sign_in.status == 200
-        response = customer.request.get("/api/v1/orders")
+        response = OrdersApi(customer.request).list()
         assert response.status == 200
 
     def test_a_placed_order_can_be_read_back(
@@ -70,44 +71,46 @@ class TestOrdersApi:
         customer: Customer,
     ) -> None:
         # Arrange
+        orders_api = OrdersApi(customer.request)
         add_to_cart(customer.request, 11)
 
         # Act
-        placed = place_order(customer.request, checkout_details())
+        placed = orders_api.place(checkout_details())
 
         # Assert
         assert placed.status == 201
-        order_id = placed.json()["order"]["id"]
-        read = customer.request.get(f"/api/v1/orders/{order_id}")
+        order_id = read_order(placed).id
+        read = orders_api.read(order_id)
         assert read.status == 200
-        order = read.json()["order"]
-        assert order["id"] == order_id
-        assert order["status"] == "processing"
-        assert len(order["lines"]) == 1
-        assert order["lines"][0]["productName"] == "Desk Mat"
-        assert order["lines"][0]["quantity"] == 1
+        order = read_order(read)
+        assert order.id == order_id
+        assert order.status == "processing"
+        assert len(order.lines) == 1
+        assert order.lines[0].product_name == "Desk Mat"
+        assert order.lines[0].quantity == 1
 
     def test_cancelling_a_new_order_marks_it_cancelled(
         self,
         customer: Customer,
     ) -> None:
         # Arrange
+        orders_api = OrdersApi(customer.request)
         add_to_cart(customer.request, 11)
-        placed = place_order(customer.request, checkout_details())
+        placed = orders_api.place(checkout_details())
         assert placed.status == 201
-        order_id = placed.json()["order"]["id"]
+        order_id = read_order(placed).id
 
         # Act
-        response = customer.request.post(f"/api/v1/orders/{order_id}/cancel")
+        response = orders_api.cancel(order_id)
 
         # Assert
         assert response.status == 200
-        order = response.json()["order"]
-        assert order["status"] == "cancelled"
-        assert order["canCancel"] is False
-        read = customer.request.get(f"/api/v1/orders/{order_id}")
+        order = read_order(response)
+        assert order.status == "cancelled"
+        assert order.can_cancel is False
+        read = orders_api.read(order_id)
         assert read.status == 200
-        assert read.json()["order"]["status"] == "cancelled"
+        assert read_order(read).status == "cancelled"
 
 
 # The phone rule of SL-7: 7 to 15 digits; spaces and + ( ) - are
@@ -135,38 +138,35 @@ class TestPhoneRuleAtCheckout:
         add_to_cart(customer.request, 11)
 
         # Act
-        placed = place_order(
-            customer.request,
+        placed = OrdersApi(customer.request).place(
             checkout_details(phone=phone),
         )
 
         # Assert
         assert placed.status == 201
-        assert placed.json()["order"]["phone"] == phone
+        assert read_order(placed).phone == phone
 
     @pytest.mark.parametrize("phone", REFUSED_PHONES)
     def test_refuses(self, customer: Customer, phone: str) -> None:
         # Arrange
+        orders_api = OrdersApi(customer.request)
         item_id = add_to_cart(customer.request, 11)
 
         # Act
-        placed = place_order(
-            customer.request,
-            checkout_details(phone=phone),
-        )
+        placed = orders_api.place(checkout_details(phone=phone))
 
         # Assert
         assert placed.status == 400
-        error = placed.json()["error"]
-        assert error["code"] == "validation_failed"
-        assert list(error["fields"]) == ["phone"]
-        assert isinstance(error["fields"]["phone"], str)
-        orders = customer.request.get("/api/v1/orders")
+        error = read_error(placed)
+        assert error.code == "validation_failed"
+        assert error.fields is not None
+        assert list(error.fields) == ["phone"]
+        orders = orders_api.list()
         assert orders.status == 200
-        assert orders.json()["orders"] == []
+        assert read_orders(orders) == []
 
         # Clean up
-        removed = customer.request.delete(f"/api/v1/cart/items/{item_id}")
+        removed = CartApi(customer.request).remove(item_id)
         assert removed.status == 200
 
 
@@ -177,28 +177,26 @@ class TestWhatTheOrdersApiRefuses:
         api_request: APIRequestContext,
     ) -> None:
         # Arrange: Ana places an order, then a second customer signs up
+        orders_api = OrdersApi(api_request)
         email = sign_up_customer(api_request)
         add_to_cart(api_request, 11)
-        placed = place_order(api_request, checkout_details())
+        placed = orders_api.place(checkout_details())
         assert placed.status == 201
-        order_id = placed.json()["order"]["id"]
+        order_id = read_order(placed).id
         sign_up_customer(api_request)
 
         # Act
-        response = api_request.post(f"/api/v1/orders/{order_id}/cancel")
+        response = orders_api.cancel(order_id)
 
         # Assert
         assert response.status == 404
-        assert response.json()["error"]["code"] == "not_found"
-        sign_in = api_request.post(
-            "/api/v1/auth/sign-in",
-            data={"email": email, "password": CUSTOMER_PASSWORD},
-        )
+        assert read_error(response).code == "not_found"
+        sign_in = AccountsApi(api_request).sign_in(email, CUSTOMER_PASSWORD)
         assert sign_in.status == 200
-        read = api_request.get(f"/api/v1/orders/{order_id}")
+        read = orders_api.read(order_id)
         assert read.status == 200
-        assert read.json()["order"]["status"] == "processing"
+        assert read_order(read).status == "processing"
 
         # Clean up
-        cancelled = api_request.post(f"/api/v1/orders/{order_id}/cancel")
+        cancelled = orders_api.cancel(order_id)
         assert cancelled.status == 200

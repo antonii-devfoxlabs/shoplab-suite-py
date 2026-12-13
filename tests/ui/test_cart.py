@@ -1,6 +1,7 @@
 import pytest
 from playwright.sync_api import Page, expect
 
+from shoplab_suite.api.cart_api import CartApi
 from shoplab_suite.components.cart_table import CartTable
 from shoplab_suite.helpers.cart import add_to_cart
 from shoplab_suite.pages.catalogue_page import CataloguePage
@@ -40,7 +41,7 @@ class TestCartLines:
         expect(cart_table.row("Desk Mat")).to_have_count(0)
 
         # Clean up
-        removed = page.request.delete(f"/api/v1/cart/items/{cable_item_id}")
+        removed = CartApi(page.request).remove(cable_item_id)
         assert removed.status == 200
 
 

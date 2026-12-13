@@ -19,6 +19,9 @@ SILENCER = re.compile(
 # so each of these imports names its layer in full.
 PAGE_OBJECT_FOLDERS = ["shoplab_suite/pages", "shoplab_suite/components"]
 ABOVE_THE_PAGE_OBJECTS = ["conftest", "tests", "shoplab_suite.helpers"]
+# The API clients sit on the same layer (lesson A2.4): each knows its
+# part of the shop's API, so the same rule holds for them
+API_CLIENT_FOLDERS = ["shoplab_suite/api"]
 
 
 def code_files() -> list[Path]:
@@ -98,13 +101,23 @@ def test_no_comment_silences_a_check() -> None:
     assert found == []
 
 
-def test_page_objects_import_nothing_from_above() -> None:
-    found: list[str] = []
-    for folder in PAGE_OBJECT_FOLDERS:
+# Every import, in the files of these folders, of a layer above the
+# page objects
+def imports_from_above(folders: list[str]) -> list[str]:
+    found = []
+    for folder in folders:
         for path in sorted((SUITE_FOLDER / folder).rglob("*.py")):
             for line, module in imported_modules(path):
                 if any(
                     is_in(module, layer) for layer in ABOVE_THE_PAGE_OBJECTS
                 ):
                     found.append(f"{place(path, line)} imports {module}")
-    assert found == []
+    return found
+
+
+def test_page_objects_import_nothing_from_above() -> None:
+    assert imports_from_above(PAGE_OBJECT_FOLDERS) == []
+
+
+def test_api_clients_import_nothing_from_above() -> None:
+    assert imports_from_above(API_CLIENT_FOLDERS) == []

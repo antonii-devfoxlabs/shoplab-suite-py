@@ -20,7 +20,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `README.md`                               | This file                                                                                                 |
 | `docs/runner-map.md`                      | Each job of Playwright Test, and who does it here (A1.1)                                                  |
-| `docs/layers.md`                          | The suite's layers, the package, how the fixtures are built, Gherkin (A2.2–3)                             |
+| `docs/layers.md`                          | The suite's layers, the package, the fixtures, the API clients, Gherkin (A2.2–4)                          |
 | `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                         |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                      |
 | `conftest.py`                             | How every run is set up: the suite's plugins, settings from `.env`, English pages, deadlines              |
@@ -47,6 +47,12 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/**/__init__.py`                    | Empty: two test files in two folders may share a name                                                     |
 | `shoplab_suite/`                          | The framework: every layer under the tests, one package (A2.2)                                            |
 | `shoplab_suite/__init__.py`               | Runs first: has pytest explain the failed asserts of the helpers                                          |
+| `shoplab_suite/api/shop_model.py`         | The models' bases: `ShopModel` for what the shop sends, `ShopRequest` for what the suite sends (A2.4)     |
+| `shoplab_suite/api/cart_api.py`           | The cart API's client, `CartApi`, its models and `read_cart` (A2.4)                                       |
+| `shoplab_suite/api/orders_api.py`         | The orders API's client, `OrdersApi`; `OrderRequest`, `Order` and their readers (A2.4)                    |
+| `shoplab_suite/api/products_api.py`       | The products API's client, `ProductsApi`, and `read_product_list` (A2.4)                                  |
+| `shoplab_suite/api/accounts_api.py`       | The accounts API's client, `AccountsApi`: sign up, sign in, sign out; `SignUpDetails` (A2.4)              |
+| `shoplab_suite/api/api_error.py`          | The body of every error of the shop's API, `ApiError`, and `read_error` (A2.4)                            |
 | `shoplab_suite/helpers/cart.py`           | A shared step: put a product in the cart through the API                                                  |
 | `shoplab_suite/helpers/customers.py`      | The `Customer` type; new invented customers, unique emails; cancel orders; a login file per worker        |
 | `shoplab_suite/pages/catalogue_page.py`   | A page object: the catalogue's parts, and what a shopper does there                                       |
@@ -54,7 +60,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `shoplab_suite/components/site_header.py` | A component object: the header on every page, with the cart badge                                         |
 | `shoplab_suite/components/cart_table.py`  | A component object: the cart's table, one row per product                                                 |
 | `shoplab_suite/plugins/seed.py`           | The suite's own plugin: `--shoplab-seed`, a line in the header, the `random` fixture, a red's seed (A2.1) |
-| `shoplab_suite/*/__init__.py`             | Empty: make `pages`, `components`, `helpers` and `plugins` packages inside it                             |
+| `shoplab_suite/*/__init__.py`             | Empty: make `pages`, `components`, `api`, `helpers` and `plugins` packages inside it                      |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
 Level 1 Suite in Python". Lesson A1.1 starts it with the map in
@@ -112,7 +118,10 @@ twice before, is written once in `tests/conftest.py`, and
 in `tests/test_code_rules.py` checks the layer rule, and
 `docs/layers.md` maps the layers. Lesson A2.3 tries Gherkin with
 pytest-bdd on the branch `bdd-prototype`, and `docs/layers.md` says why
-the suite does not use it.
+the suite does not use it. Lesson A2.4 gives the suite its API layer:
+a client for each part of the shop's API in `shoplab_suite/api/`,
+Pydantic models for what the suite sends and reads, and the layer rule
+for the clients.
 
 ## Run it
 
@@ -186,6 +195,7 @@ shop, or to sign in to an account that already exists, copy
 | `a2-l1`    | Lesson A2.1: the suite's own plugin, `plugins/seed.py` |
 | `a2-l2`    | Lesson A2.2: one package, a `conftest.py` per folder   |
 | `a2-l3`    | Lesson A2.3: why the suite does not use Gherkin        |
+| `a2-l4`    | Lesson A2.4: the API clients and their models          |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only

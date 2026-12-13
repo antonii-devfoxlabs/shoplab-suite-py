@@ -185,6 +185,25 @@ first name, so the layers live in one package, and the fixtures in a
 | `type Customer` in a fixtures file              | `class Customer` in `shoplab_suite/helpers/customers.py`      | Python       | A2.2   |
 | The lint's layer rule in `.oxlintrc.json`       | `tests/test_code_rules.py`, and Ruff's `TID252`               | pytest, Ruff | A2.2   |
 
+## The API layer
+
+Both suites send every request through a client in a folder `api`, and
+read every response through a schema or a model (lessons 2.2.9, 2.2.10
+and A2.4). Python's names are in snake_case and the shop's in
+camelCase, so the models also translate the names.
+
+| In shoplab-suite                             | In shoplab-suite-py                                          | Who does it    | Lesson |
+| -------------------------------------------- | ------------------------------------------------------------ | -------------- | ------ |
+| `api/cart-api.ts`, `class CartApi`           | `shoplab_suite/api/cart_api.py`, `class CartApi`             | Python         | A2.4   |
+| `z.object({ … })`, a schema                  | A model of `ShopModel`, a Pydantic class                     | Pydantic       | A2.4   |
+| `z.infer<typeof cartSchema>`, the type       | Nothing: the model is the type                               | Pydantic, mypy | A2.4   |
+| `readCart`: `.parse(await response.json())`  | `read_cart`: `model_validate_json(response.body())`          | Pydantic       | A2.4   |
+| `z.strictObject`: an unknown field refused   | `extra="forbid"` in `model_config`                           | Pydantic       | A2.4   |
+| `.optional()`                                | `\| None = None`                                             | Pydantic       | A2.4   |
+| `type OrderRequest`: a type only             | `class OrderRequest(ShopRequest)`, checked by mypy           | Pydantic, mypy | A2.4   |
+| `data: details`, the same names as the shop  | `data=details.model_dump(by_alias=True)`: camelCase          | Pydantic       | A2.4   |
+| The lint's `api/**` override                 | `test_api_clients_import_nothing_from_above`                 | pytest         | A2.4   |
+
 ## Gherkin, on the branch `bdd-prototype`
 
 Both suites tried Gherkin on a branch of that name and keep it there
