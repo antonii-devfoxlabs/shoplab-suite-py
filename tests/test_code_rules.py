@@ -13,16 +13,12 @@ SILENCER = re.compile(
 )
 # The layer rule of docs/layers.md (lessons 2.2.1 and A2.2): a page or
 # component object knows its page, so it imports nothing from a layer
-# above it. Ruff's TID252 refuses a relative import that climbs a
-# folder, such as "from ..helpers import", so each of these imports
-# names its layer in full.
-CLIENT_FOLDERS = ["shoplab_suite/pages", "shoplab_suite/components"]
-ABOVE_THE_CLIENTS = [
-    "conftest",
-    "tests",
-    "shoplab_suite.helpers",
-    "shoplab_suite.plugins",
-]
+# above it: the tests, their conftest.py files, and the helpers, which
+# send requests and join steps for the tests. Ruff's TID252 refuses a
+# relative import that climbs a folder, such as "from ..helpers import",
+# so each of these imports names its layer in full.
+PAGE_OBJECT_FOLDERS = ["shoplab_suite/pages", "shoplab_suite/components"]
+ABOVE_THE_PAGE_OBJECTS = ["conftest", "tests", "shoplab_suite.helpers"]
 
 
 def code_files() -> list[Path]:
@@ -104,9 +100,11 @@ def test_no_comment_silences_a_check() -> None:
 
 def test_page_objects_import_nothing_from_above() -> None:
     found: list[str] = []
-    for folder in CLIENT_FOLDERS:
+    for folder in PAGE_OBJECT_FOLDERS:
         for path in sorted((SUITE_FOLDER / folder).rglob("*.py")):
             for line, module in imported_modules(path):
-                if any(is_in(module, layer) for layer in ABOVE_THE_CLIENTS):
+                if any(
+                    is_in(module, layer) for layer in ABOVE_THE_PAGE_OBJECTS
+                ):
                     found.append(f"{place(path, line)} imports {module}")
     assert found == []

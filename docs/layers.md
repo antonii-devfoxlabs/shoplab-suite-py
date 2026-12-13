@@ -60,6 +60,6 @@ a page for a test:
 
 `tests/test_code_rules.py` reads the imports of `shoplab_suite/pages/`
 and `shoplab_suite/components/`, and fails when one of them imports
-from `tests`, a `conftest.py`, `shoplab_suite.helpers` or
-`shoplab_suite.plugins`. Ruff's TID252 refuses a relative import that
+from `tests`, a `conftest.py` or `shoplab_suite.helpers`. The suite's
+plugin is in the core, below them, so the rule leaves it out. Ruff's TID252 refuses a relative import that
 climbs a folder, so each import names its layer in full.
