@@ -4,11 +4,11 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
     "pytest-html==4.2.0",
     "pytest-playwright==0.10.0",
     "pytest-timeout==2.4.0",
     "pytest-xdist==3.8.0",
-    "python-dotenv==1.2.4",
 ]
 
 [tool.pytest]
@@ -40,14 +40,6 @@ addopts = [
     "--html",
     "report/index.html",
     "--self-contained-html",
-]
-# The shop to test when neither --base-url nor PYTEST_BASE_URL names
-# one: build 1.0 on the web, as baseURL in the TypeScript suite's config
-base_url = "https://shoplab-beige.vercel.app"
-# pytest-playwright 0.10.0 warns about its own base_url fixture on every
-# run. The plugin has to fix it, not this suite, so hide this one warning.
-filterwarnings = [
-    "ignore:Session-scoped fixtures:pytest.PytestRemovedIn10Warning",
 ]
 # Each test may take 30 seconds in all, as timeout: 30_000 in the
 # TypeScript suite's config (lesson 5.5). pytest-timeout reads it.
@@ -89,6 +81,13 @@ extend-select = ["PT", "TID251", "TID252"]
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 # As setTimeout in the TypeScript suite's .oxlintrc.json (lesson 5.4)
 "time.sleep".msg = "A fixed sleep waits for time. Wait on a condition."
+# As node/no-process-env in its .oxlintrc.json (lesson 2.3.7)
+"os.environ".msg = "Read settings from shoplab_suite.settings."
+"os.getenv".msg = "Read settings from shoplab_suite.settings."
+
+[tool.ruff.lint.per-file-ignores]
+# The one file that reads the environment
+"shoplab_suite/settings.py" = ["TID251"]
 
 [tool.mypy]
 # As "strict": true in the TypeScript suite's tsconfig.json

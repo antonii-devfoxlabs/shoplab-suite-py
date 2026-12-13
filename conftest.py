@@ -1,6 +1,7 @@
 import pytest
-from dotenv import load_dotenv
 from playwright.sync_api import BrowserContext, expect
+
+from shoplab_suite.settings import settings
 
 # How every run is set up, as playwright.config.ts in the TypeScript
 # suite: plugins, settings, the browser and its deadlines. The fixtures
@@ -11,13 +12,28 @@ from playwright.sync_api import BrowserContext, expect
 # random numbers from a seed (lesson A2.1)
 pytest_plugins = ["shoplab_suite.plugins.seed"]
 
-# Read the settings in .env, if there is one. A setting typed in the
-# terminal wins over the same one in the file.
-load_dotenv(".env")
-
 # Every retrying assertion keeps reading for 5 seconds, as
 # expect: { timeout: 5_000 } in the TypeScript suite's config (lesson 5.5)
 expect.set_options(timeout=5_000)
+
+
+# pytest-playwright has its own ways to name the shop, --base-url and
+# PYTEST_BASE_URL. The base_url fixture below no longer reads them, so
+# stop a run that uses one rather than test another shop.
+def pytest_configure(config: pytest.Config) -> None:
+    if config.getoption("base_url"):
+        raise pytest.UsageError(
+            "Name the shop with SHOPLAB_URL or SHOPLAB_ENV, not --base-url "
+            "or PYTEST_BASE_URL (shoplab_suite/settings.py)",
+        )
+
+
+# The shop every page and request goes to, from the settings, as baseURL
+# in the TypeScript suite's config. It takes the place of
+# pytest-playwright's own base_url fixture (lesson A2.5).
+@pytest.fixture(scope="session")
+def base_url() -> str:
+    return str(settings.url)
 
 
 @pytest.fixture(scope="session")

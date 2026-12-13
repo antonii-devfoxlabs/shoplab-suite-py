@@ -1,4 +1,3 @@
-import os
 import uuid
 from dataclasses import dataclass
 
@@ -7,21 +6,17 @@ from playwright.sync_api import APIRequestContext
 
 from shoplab_suite.api.accounts_api import AccountsApi, SignUpDetails
 from shoplab_suite.api.orders_api import OrdersApi, read_orders
+from shoplab_suite.settings import runs_on_ci, settings, worker_id
 
 # The password of every customer the suite signs up. A test that signs
 # in again reads it from here, so the copies always stay the same.
 CUSTOMER_PASSWORD = "practice-only"
 
-# The name of this worker of a parallel run: gw0, gw1 and so on.
-# pytest-xdist sets it before the worker imports this file (lesson A1.17).
-# A run with no workers has none, and calls itself master, as xdist does.
-WORKER_ID = os.environ.get("PYTEST_XDIST_WORKER", "master")
-
 # The shared customer's signed-in state is saved to this file, and the
 # signed-in tests read it. Git leaves it out: it holds a session cookie.
 # Each worker signs in a customer of its own, so each has a file of its
 # own: two workers never write the same file.
-CUSTOMER_FILE = f"playwright/.auth/customer-{WORKER_ID}.json"
+CUSTOMER_FILE = f"playwright/.auth/customer-{worker_id}.json"
 
 
 # A test's own customer, signed in: their email, and the request context
@@ -38,17 +33,25 @@ class Customer:
 # runs on every push, and each run would leave a new customer on a shop
 # other learners share (lessons 10.3 and A1.18).
 def skip_sign_up_on_ci_unless_allowed() -> None:
-    allowed = os.environ.get("SHOPLAB_ALLOW_SIGN_UP") == "yes"
-    if os.environ.get("CI") and not allowed:
+    if runs_on_ci and settings.allow_sign_up != "yes":
         pytest.skip(
             "signs up a customer; on CI only when SHOPLAB_ALLOW_SIGN_UP "
             "is yes",
         )
 
 
+# A shop with no accounts, such as the services, can neither sign a
+# customer up nor sign one in. A test that needs a customer is skipped
+# there with the reason, not left to fail on the sign-up (lesson 2.5.10).
+def skip_without_accounts() -> None:
+    if settings.accounts == "none":
+        pytest.skip("needs a customer; this shop has no accounts")
+
+
 # A new invented customer, with an email no other test has used. Every
 # test that signs up starts here, so on CI it is skipped here too.
 def new_customer() -> SignUpDetails:
+    skip_without_accounts()
     skip_sign_up_on_ci_unless_allowed()
     return SignUpDetails(
         first_name="Ana",

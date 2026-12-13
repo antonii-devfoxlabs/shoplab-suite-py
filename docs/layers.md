@@ -6,14 +6,14 @@ the layers below it, and never one above it, so a change in the shop is
 made in one layer only. This file says where each layer lives in
 Python (lesson A2.2).
 
-| Layer               | Its job                                            | Here                                                 |
-| ------------------- | -------------------------------------------------- | ---------------------------------------------------- |
-| Tests               | What is checked, in the shop's words               | `tests/`, and the `conftest.py` files under it       |
-| Domain              | The shop's words: customers, orders, products      | Not yet: the values are in the tests and the helpers |
-| Page and API client | How to reach the shop: its pages, its API          | `shoplab_suite/pages/`, `components/`, `api/`        |
-| Core                | What every test runs on: runner, browser, requests | pytest, pytest-playwright, `shoplab_suite/plugins/`  |
-| Configuration       | Where and how: the shop's address, time limits     | `pyproject.toml`, the root `conftest.py`, `.env`     |
-| Reporting           | What a run tells people: reports, traces           | pytest-html and `addopts` in `pyproject.toml`        |
+| Layer               | Its job                                            | Here                                                      |
+| ------------------- | -------------------------------------------------- | --------------------------------------------------------- |
+| Tests               | What is checked, in the shop's words               | `tests/`, and the `conftest.py` files under it            |
+| Domain              | The shop's words: customers, orders, products      | Not yet: the values are in the tests and the helpers      |
+| Page and API client | How to reach the shop: its pages, its API          | `shoplab_suite/pages/`, `components/`, `api/`             |
+| Core                | What every test runs on: runner, browser, requests | pytest, pytest-playwright, `shoplab_suite/plugins/`       |
+| Configuration       | Where and how: the shop's address, time limits     | `pyproject.toml`, `conftest.py`, `settings.py`, `config/` |
+| Reporting           | What a run tells people: reports, traces           | pytest-html and `addopts` in `pyproject.toml`             |
 
 `shoplab_suite/helpers/` holds single steps that tests and fixtures
 share, such as putting a product in the cart through the API. They
@@ -42,8 +42,8 @@ them up, its composition root. No other code makes a customer or opens
 a page for a test:
 
 - **The root `conftest.py` sets up the run**, as `playwright.config.ts`
-  does: the suite's plugins, `.env`, the browser's language and the
-  deadlines.
+  does: the suite's plugins, the shop's address from the settings, the
+  browser's language and the deadlines.
 - **`tests/conftest.py` builds what every test may ask for**:
   `api_request`, `customer_request`, `customer`, `shared_customer`.
 - **`tests/ui/conftest.py` builds the page parts**, and gives
@@ -55,6 +55,36 @@ a page for a test:
   the same file (F811).
 - **A test file may add a part of its own**, as
   `tests/ui/test_checkout.py` adds `cart`.
+
+## The settings
+
+Every setting the suite reads is read once, checked, and handed to the
+rest of the code as one typed object, `settings` from
+`shoplab_suite/settings.py`, as `config/settings.ts` does in the
+TypeScript suite (lessons 2.3.7 and A2.5).
+
+- **One list.** The class `Settings` names every setting and what it
+  may hold, with pydantic-settings. A value that does not fit, or a
+  name it does not know, stops the run before any test starts, with
+  the setting's name in the message.
+- **Layers, and the later one wins.** The environment's file,
+  `config/web.env` or `config/services.env` (in Git, no secrets), then
+  your `.env` (not in Git), then the terminal, for one run.
+  `SHOPLAB_ENV` picks the environment: `web` unless you say otherwise.
+- **A misspelt name stops the run in every layer.** pydantic-settings
+  refuses one in a file. From the terminal it reads only the names it
+  knows, so `settings.py` itself refuses any other `SHOPLAB_` name.
+- **A shop's settings live in its environment's file.** `.env` holds
+  what is yours: which environment you work on, and your account.
+- **Nothing else reads `os.environ`.** Ruff refuses it anywhere but
+  `shoplab_suite/settings.py` (TID251). Code that needs a setting
+  imports `settings`.
+- **The shop's address comes from the settings only.** The root
+  `conftest.py` gives `base_url` from `settings.url`, and stops a run
+  that names the shop with pytest-playwright's `--base-url` or
+  `PYTEST_BASE_URL`.
+- **`uv run python -m shoplab_suite.show_settings` prints what a run
+  would use**, after every layer, with the password as stars.
 
 ## The layer rule, checked
 

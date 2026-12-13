@@ -1,4 +1,3 @@
-import os
 from collections.abc import Iterator
 
 import pytest
@@ -10,7 +9,9 @@ from shoplab_suite.helpers.customers import (
     Customer,
     cancel_open_orders,
     sign_up_customer,
+    skip_without_accounts,
 )
+from shoplab_suite.settings import settings
 
 # The fixtures every test can ask for, page tests and API tests alike,
 # as fixtures/customers.ts in the TypeScript suite (lesson 2.2.6). Each
@@ -57,17 +58,21 @@ def shared_customer(playwright: Playwright, base_url: str) -> None:
     # (lessons 7.5, 7.7 and A1.17). A session fixture cannot ask for
     # api_request: it is made for each test. So this fixture makes a
     # request context of its own.
+    skip_without_accounts()
     request_context = playwright.request.new_context(base_url=base_url)
-    email = os.environ.get("SHOPLAB_CUSTOMER_EMAIL")
+    email = settings.customer_email
     if email:
         # An account that already exists: its password comes from the
         # settings, never from the code
-        password = os.environ.get("SHOPLAB_CUSTOMER_PASSWORD")
-        if not password:
+        password = settings.customer_password
+        if password is None:
             raise RuntimeError(
                 "SHOPLAB_CUSTOMER_PASSWORD is empty; see .env.example",
             )
-        sign_in = AccountsApi(request_context).sign_in(email, password)
+        sign_in = AccountsApi(request_context).sign_in(
+            email,
+            password.get_secret_value(),
+        )
         assert sign_in.status == 200
     else:
         # No account in the settings: sign up a new invented customer

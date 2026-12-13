@@ -23,12 +23,13 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `docs/layers.md`                          | The suite's layers, the package, the fixtures, the API clients, Gherkin (A2.2–4)                          |
 | `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                         |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                      |
-| `conftest.py`                             | How every run is set up: the suite's plugins, settings from `.env`, English pages, deadlines              |
+| `conftest.py`                             | How every run is set up: the suite's plugins, the shop's address, English pages, deadlines                |
 | `uv.lock`                                 | The exact version of every package, written by uv                                                         |
 | `.python-version`                         | The Python the suite runs on: 3.14                                                                        |
 | `.gitignore`                              | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`, `report/`    |
 | `.github/workflows/tests.yml`             | Runs the suite on GitHub on every push and pull request, and every night (A1.18)                          |
 | `.env.example`                            | The settings the suite reads, with no values: copy it to `.env`                                           |
+| `config/web.env`, `config/services.env`   | Each shop's own settings: its address, and whether it has accounts (A2.5)                                 |
 | `tests/conftest.py`                       | Fixtures for every test: API requests, a new customer, the shared customer's sign-in                      |
 | `tests/ui/conftest.py`                    | Fixtures for the page tests: the catalogue, the product page, the header, a customer on the page          |
 | `tests/ui/test_cart.py`                   | The cart badge, its lines, and a cart that cannot load                                                    |
@@ -47,6 +48,8 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/**/__init__.py`                    | Empty: two test files in two folders may share a name                                                     |
 | `shoplab_suite/`                          | The framework: every layer under the tests, one package (A2.2)                                            |
 | `shoplab_suite/__init__.py`               | Runs first: has pytest explain the failed asserts of the helpers                                          |
+| `shoplab_suite/settings.py`               | Every setting, read once from its layers and checked: `settings` (A2.5)                                   |
+| `shoplab_suite/show_settings.py`          | Prints the settings a run would use: `uv run python -m shoplab_suite.show_settings` (A2.5)                |
 | `shoplab_suite/api/shop_model.py`         | The models' bases: `ShopModel` for what the shop sends, `ShopRequest` for what the suite sends (A2.4)     |
 | `shoplab_suite/api/cart_api.py`           | The cart API's client, `CartApi`, its models and `read_cart` (A2.4)                                       |
 | `shoplab_suite/api/orders_api.py`         | The orders API's client, `OrdersApi`; `OrderRequest`, `Order` and their readers (A2.4)                    |
@@ -121,7 +124,10 @@ pytest-bdd on the branch `bdd-prototype`, and `docs/layers.md` says why
 the suite does not use it. Lesson A2.4 gives the suite its API layer:
 a client for each part of the shop's API in `shoplab_suite/api/`,
 Pydantic models for what the suite sends and reads, and the layer rule
-for the clients.
+for the clients. Lesson A2.5 reads every setting once, in
+`shoplab_suite/settings.py`, with pydantic-settings: one file of
+settings for each shop in `config/`, and `SHOPLAB_ENV=services` to test
+the services.
 
 ## Run it
 
@@ -182,9 +188,12 @@ names the seed. Give it back to make the same numbers again, for
 example `uv run pytest tests/api/test_catalogue_pages.py
 --shoplab-seed=222941531`. `uv run pytest --help` lists the option.
 
-The suite tests build 1.0 on the web. To test another copy of the
-shop, or to sign in to an account that already exists, copy
-`.env.example` to `.env` and fill in what you need.
+The suite tests build 1.0 on the web. To test the services on your
+computer, put `SHOPLAB_ENV=services` before the command. To test
+another copy of the shop, or to sign in to an account that already
+exists, copy `.env.example` to `.env` and fill in what you need.
+`uv run python -m shoplab_suite.show_settings` prints the settings a
+run would use, after every layer.
 
 ## Tags
 
@@ -196,6 +205,7 @@ shop, or to sign in to an account that already exists, copy
 | `a2-l2`    | Lesson A2.2: one package, a `conftest.py` per folder   |
 | `a2-l3`    | Lesson A2.3: why the suite does not use Gherkin        |
 | `a2-l4`    | Lesson A2.4: the API clients and their models          |
+| `a2-l5`    | Lesson A2.5: the settings, read once and checked       |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only

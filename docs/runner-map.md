@@ -76,8 +76,8 @@ each row into this suite.
 | `expect: { timeout }`                     | `expect.set_options` in `conftest.py`                         | Playwright        | A1.8         |
 | `reporter: list`                          | pytest's own lines, `-v`                                      | pytest            | A1.4         |
 | `reporter: html`, `playwright-report/`    | `--html report/index.html --self-contained-html` in `addopts` | pytest-html       | A1.18        |
-| `baseURL`                                 | `base_url` in `pyproject.toml`                                | pytest-playwright | A1.13        |
-| `process.env.SHOPLAB_URL`                 | `PYTEST_BASE_URL`, `--base-url`                               | pytest-playwright | A1.13        |
+| `baseURL`                                 | A `base_url` fixture in `conftest.py`, from the settings      | pytest            | A2.5         |
+| `settings.SHOPLAB_URL`                    | `settings.url`, from `SHOPLAB_URL`                            | pydantic-settings | A2.5         |
 | `locale: "en-US"`                         | `browser_context_args` in `conftest.py`                       | pytest-playwright | A1.7         |
 | `actionTimeout`, `navigationTimeout`      | A `context` fixture in `conftest.py`                          | Playwright        | A1.8         |
 | `screenshot`, `trace`                     | `--screenshot`, `--tracing` in `addopts`                      | pytest-playwright | A1.16        |
@@ -86,8 +86,8 @@ each row into this suite.
 | `projects`: setup, `dependencies`         | A session fixture, `shared_customer`: once per worker         | pytest            | A1.12, A1.17 |
 | `devices["Desktop Chrome"]`               | `--device` in `addopts`                                       | pytest-playwright | A1.13        |
 | A project per browser                     | `--browser`, once per browser                                 | pytest-playwright | A1.13        |
-| `process.loadEnvFile(".env")`             | `load_dotenv(".env")` in `conftest.py`                        | python-dotenv     | A1.13        |
-| `process.env.NAME`                        | `os.environ.get("NAME")`                                      | Python, `os`      | A1.13        |
+| `parseEnv` of `.env`, `config/<env>.env`  | `_env_file=` of `Settings`, in `shoplab_suite/settings.py`    | pydantic-settings | A2.5         |
+| `process.env`, in `config/settings.ts` only | `os.environ`, in `shoplab_suite/settings.py` only             | Ruff, TID251      | A2.5         |
 
 ## Commands
 
@@ -117,7 +117,9 @@ each row into this suite.
 | `--workers=1`                         | `-n 1`; `-n 0` for no workers at all        | pytest-xdist            | A1.17        |
 | A whole file per worker, the default  | `--dist loadfile`                           | pytest-xdist            | A1.17        |
 | "Executed in Worker #2" in the report | `-v`: `[gw2]` in front of the test          | pytest-xdist            | A1.17        |
-| `SHOPLAB_URL=… npx playwright test`   | `PYTEST_BASE_URL=… uv run pytest`           | pytest-playwright       | A1.13        |
+| `SHOPLAB_URL=… npx playwright test`   | `SHOPLAB_URL=… uv run pytest`               | pydantic-settings       | A2.5         |
+| `SHOPLAB_ENV=services npx playwright …` | `SHOPLAB_ENV=services uv run pytest`        | pydantic-settings       | A2.5         |
+| `npm run settings`                    | `uv run python -m shoplab_suite.show_settings` | Python                  | A2.5         |
 
 ## The checks that read the code
 
@@ -223,3 +225,23 @@ while pytest collects, and finds each step as a fixture.
 | The keyword does not count                 | The keyword counts; `And` and `But` take the one above     | pytest-bdd  | A2.3   |
 | `Missing step definitions`, before any run | `StepDefinitionNotFoundError`, when the test runs          | pytest-bdd  | A2.3   |
 | `Multiple definitions matched`, no run     | No error: one of the steps runs                            | pytest-bdd  | A2.3   |
+
+## The settings
+
+Both suites read every setting once, in layers, and check it (lessons
+2.3.7 and A2.5). The names are the same: `SHOPLAB_ENV=services` picks
+the services in either suite.
+
+| In shoplab-suite                           | In shoplab-suite-py                                             | Who does it       | Lesson |
+| ------------------------------------------ | --------------------------------------------------------------- | ----------------- | ------ |
+| `config/settings.ts`                       | `shoplab_suite/settings.py`                                     | You               | A2.5   |
+| `z.strictObject({ SHOPLAB_URL: … })`       | `class Settings(BaseSettings)`, `env_prefix="SHOPLAB_"`         | pydantic-settings | A2.5   |
+| `z.enum(["web", "services"])`              | `Literal["web", "services"]`                                    | Pydantic          | A2.5   |
+| `z.url({ protocol: /^https?$/ })`          | `HttpUrl`                                                       | Pydantic          | A2.5   |
+| The password shown as `(hidden)`           | `SecretStr`: printed as stars, read with `get_secret_value()`   | Pydantic          | A2.5   |
+| `{ ...file, ...dotEnv, ...terminal }`      | The sources' order: the terminal, then `.env`, then the file    | pydantic-settings | A2.5   |
+| An empty value counts as not set           | `env_ignore_empty=True`                                         | pydantic-settings | A2.5   |
+| A misspelt name in any layer stops the run | In a file: `extra="forbid"`; in the terminal: the suite's check | You               | A2.5   |
+| `throw new Error(...)` at module load      | A `ValidationError` while pytest loads `conftest.py`            | pytest            | A2.5   |
+| `runsOnCi`                                 | `runs_on_ci`                                                    | You               | A2.5   |
+| `skipWithoutAccounts()`                    | `skip_without_accounts()`                                       | pytest            | A2.5   |
