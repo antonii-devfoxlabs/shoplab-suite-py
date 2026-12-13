@@ -66,7 +66,15 @@ def test_refuses_an_empty_field(
     # Act
     page.get_by_role("button", name="Place Order").click()
 
-    # Assert
-    expect(page.get_by_text(message)).to_be_visible()
-    expect(page).to_have_url("/checkout")
-    expect(page.get_by_text(f"{cart} × 1")).to_be_visible()
+    # Assert: three things a refused form shows. Soft checks, so a red
+    # lists every one that fails. A soft check's red names no line, so
+    # each one says what it checks (lesson A2.6).
+    expect.soft(
+        page.get_by_text(message),
+        "the field's message",
+    ).to_be_visible()
+    expect.soft(page, "the form is still open").to_have_url("/checkout")
+    expect.soft(
+        page.get_by_text(f"{cart} × 1"),
+        "the cart still holds the product",
+    ).to_be_visible()

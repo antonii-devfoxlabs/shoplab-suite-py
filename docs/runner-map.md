@@ -245,3 +245,22 @@ the services in either suite.
 | `throw new Error(...)` at module load      | A `ValidationError` while pytest loads `conftest.py`            | pytest            | A2.5   |
 | `runsOnCi`                                 | `runs_on_ci`                                                    | You               | A2.5   |
 | `skipWithoutAccounts()`                    | `skip_without_accounts()`                                       | pytest            | A2.5   |
+
+## Failures that explain themselves
+
+Playwright Test lets a suite add its own checks to `expect`. Playwright
+for Python does not, so the suite's status check is a function of its
+own (lessons 2.3.8 and A2.6).
+
+| In shoplab-suite                            | In shoplab-suite-py                                      | Who does it       | Lesson |
+| ------------------------------------------- | -------------------------------------------------------- | ----------------- | ------ |
+| `api/expect.ts`, `baseExpect.extend({ … })` | `shoplab_suite/api/expect_status.py`, a helper assertion | You               | A2.6   |
+| `await expect(response).toHaveStatus(201)`  | `expect_status(response, 201)`                           | You               | A2.6   |
+| The matcher's `message`                     | `pytest.fail(message)`                                   | pytest            | A2.6   |
+| The red points at the line that called it   | `__tracebackhide__ = True`                               | pytest            | A2.6   |
+| `response.json().catch(() => null)`         | `except ValidationError`                                 | Pydantic          | A2.6   |
+| `expect(value, "why").toMatch(…)`           | `assert value, "why"`: the message above pytest's values | pytest            | A2.6   |
+| `expect(locator, "why")`                    | `expect(locator, "why")`: the message replaces line one  | Playwright        | A2.6   |
+| `expect.soft(…)`, any value                 | `expect.soft(…)`: a page, a locator or a response only   | pytest-playwright | A2.6   |
+| A check of each name in a loop              | `with subtests.test(name=name):`                         | pytest            | A2.6   |
+| `test.step`, `step.attach`                  | Not yet: lesson A2.10                                    | -                 | A2.10  |

@@ -1,6 +1,7 @@
 import pytest
 from playwright.sync_api import Page, expect
 
+from shoplab_suite.api.expect_status import expect_status
 from shoplab_suite.components.cart_table import CartTable
 from shoplab_suite.helpers.cart import add_to_cart
 from shoplab_suite.pages.catalogue_page import CataloguePage
@@ -31,7 +32,7 @@ def test_changing_desk_mat_to_2_doubles_its_total(
     update_response = update_answered.value
 
     # Assert
-    assert update_response.status == 200
+    expect_status(update_response, 200)
     desk_mat_total = page.get_by_test_id("cart-line-11-total")
     expect(desk_mat_total).to_have_text("€44.00")
 

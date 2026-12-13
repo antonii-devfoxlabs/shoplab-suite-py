@@ -4,6 +4,7 @@ from random import Random
 import pytest
 from playwright.sync_api import APIRequestContext
 
+from shoplab_suite.api.expect_status import expect_status
 from shoplab_suite.api.products_api import ProductsApi, read_product_list
 
 # Every test in this file checks story SL-3, the catalogue
@@ -27,5 +28,5 @@ def test_a_page_holds_five_products_the_last_page_the_rest(
     response = products_api.page(page, 5)
 
     # Assert
-    assert response.status == 200
+    expect_status(response, 200)
     assert len(read_product_list(response).products) == expected

@@ -20,7 +20,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `README.md`                               | This file                                                                                                 |
 | `docs/runner-map.md`                      | Each job of Playwright Test, and who does it here (A1.1)                                                  |
-| `docs/layers.md`                          | The suite's layers, the package, the fixtures, the API clients, Gherkin (A2.2–4)                          |
+| `docs/layers.md`                          | The layers, the package, the fixtures, the API clients, Gherkin, a red (A2.2–6)                           |
 | `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                         |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                      |
 | `conftest.py`                             | How every run is set up: the suite's plugins, the shop's address, English pages, deadlines                |
@@ -38,10 +38,10 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/ui/test_product_page.py`           | The product page: badge, cart line, new tab                                                               |
 | `tests/ui/test_cart_quantity.py`          | The cart quantity: a new quantity, a new line total                                                       |
 | `tests/ui/test_account.py`                | Signed-in pages: the account and the orders, as the shared customer                                       |
-| `tests/ui/test_checkout.py`               | The checkout form, per new customer: an order, each empty field                                           |
+| `tests/ui/test_checkout.py`               | The checkout form, per new customer: an order, each empty field (soft)                                    |
 | `tests/ui/test_sign_up.py`                | A new customer signs up through the form                                                                  |
 | `tests/test_code_rules.py`                | Read the suite's code: no fixed sleep, no pause, no comment that silences a check, the layer rule         |
-| `tests/api/test_catalogue.py`             | The products API: search, with no browser                                                                 |
+| `tests/api/test_catalogue.py`             | The products API: search, each name a subtest, with no browser                                            |
 | `tests/api/test_catalogue_pages.py`       | The products API's pages: five products a page, the page picked by a seed                                 |
 | `tests/api/test_cart.py`                  | The cart API: add, change, remove; out of stock; its shape                                                |
 | `tests/api/test_orders.py`                | The orders API, and the phone rule at checkout, per new customer                                          |
@@ -56,6 +56,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `shoplab_suite/api/products_api.py`       | The products API's client, `ProductsApi`, and `read_product_list` (A2.4)                                  |
 | `shoplab_suite/api/accounts_api.py`       | The accounts API's client, `AccountsApi`: sign up, sign in, sign out; `SignUpDetails` (A2.4)              |
 | `shoplab_suite/api/api_error.py`          | The body of every error of the shop's API, `ApiError`, and `read_error` (A2.4)                            |
+| `shoplab_suite/api/expect_status.py`      | The status check, `expect_status`: path, statuses, the shop's reason (A2.6)                               |
 | `shoplab_suite/helpers/cart.py`           | A shared step: put a product in the cart through the API                                                  |
 | `shoplab_suite/helpers/customers.py`      | The `Customer` type; new invented customers, unique emails; cancel orders; a login file per worker        |
 | `shoplab_suite/pages/catalogue_page.py`   | A page object: the catalogue's parts, and what a shopper does there                                       |
@@ -128,6 +129,9 @@ for the clients. Lesson A2.5 reads every setting once, in
 `shoplab_suite/settings.py`, with pydantic-settings: one file of
 settings for each shop in `config/`, and `SHOPLAB_ENV=services` to test
 the services.
+Lesson A2.6 makes every red explain itself: one status check,
+`expect_status`, quotes the shop's reason; the checkout form's three
+checks are soft; and the search test checks each name in a subtest.
 
 ## Run it
 
@@ -206,6 +210,7 @@ run would use, after every layer.
 | `a2-l3`    | Lesson A2.3: why the suite does not use Gherkin        |
 | `a2-l4`    | Lesson A2.4: the API clients and their models          |
 | `a2-l5`    | Lesson A2.5: the settings, read once and checked       |
+| `a2-l6`    | Lesson A2.6: reds that explain themselves              |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only

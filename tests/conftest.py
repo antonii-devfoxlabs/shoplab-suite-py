@@ -4,6 +4,7 @@ import pytest
 from playwright.sync_api import APIRequestContext, Playwright
 
 from shoplab_suite.api.accounts_api import AccountsApi
+from shoplab_suite.api.expect_status import expect_status
 from shoplab_suite.helpers.customers import (
     CUSTOMER_FILE,
     Customer,
@@ -73,7 +74,7 @@ def shared_customer(playwright: Playwright, base_url: str) -> None:
             email,
             password.get_secret_value(),
         )
-        assert sign_in.status == 200
+        expect_status(sign_in, 200)
     else:
         # No account in the settings: sign up a new invented customer
         sign_up_customer(request_context)

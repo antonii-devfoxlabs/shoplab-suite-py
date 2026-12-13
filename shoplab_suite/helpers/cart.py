@@ -1,6 +1,7 @@
 from playwright.sync_api import APIRequestContext
 
 from shoplab_suite.api.cart_api import CartApi, read_cart
+from shoplab_suite.api.expect_status import expect_status
 
 
 # Puts a product in the cart of this request context, through the API,
@@ -13,8 +14,8 @@ def add_to_cart(
 ) -> int:
     response = CartApi(api_request).add(product_id, quantity)
     # The UI tests call this with page.request, whose calls no trace
-    # records (lesson A1.16). So a refusal puts the shop's response here.
-    assert response.status == 201, response.text()
+    # records (lesson A1.16). So a refusal quotes the shop's reason here.
+    expect_status(response, 201)
     for cart_line in read_cart(response).lines:
         if cart_line.product_id == product_id:
             return cart_line.item_id

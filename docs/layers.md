@@ -122,6 +122,36 @@ The same choices as the TypeScript suite's `docs/layers.md` (lessons
   and products APIs each have one, so no test or helper writes a path
   of the API itself.
 
+## What a red tells a stranger
+
+A red is read by someone who did not write the code: a teammate, the
+services team, you in six months. pytest already shows where it failed:
+the test's line, and each helper on the way (lesson A1.4). The rest
+must be in the red itself (lessons 2.3.8 and A2.6):
+
+- **What, and why: `expect_status`.** Every status check is
+  `expect_status(response, 201)`, from
+  `shoplab_suite/api/expect_status.py`, the twin of `toHaveStatus`.
+  When it fails, it names the path, both statuses and the shop's own
+  reason (`Your cart is empty (empty_cart)`), with each field it
+  refused. `__tracebackhide__` leaves the helper out of the red, so the
+  red points at the line that called it.
+- **A check never fails on its own.** `expect_status` reads the body
+  only to quote it; a response that is not the shop's error, such as a
+  404 page, still reports its status.
+- **Every failure at once, where they do not depend on each other.**
+  The last checks of a test, each reading one fact of the result, may
+  be soft: `expect.soft(...)` for a page, a locator or a response, and
+  a subtest, `subtests.test(...)`, for any other value, such as each
+  name in a list. A soft check's red names no line, so each one carries
+  a message. A check that a later line needs stays hard.
+- **A message says why; it never hides what.** `assert x, "why"` keeps
+  pytest's values under the message. `expect(x, "why")` takes the place
+  of Playwright's first line, so use it where that line adds nothing.
+- **Steps and attachments: not yet.** The TypeScript suite names its
+  shared steps and attaches the data it sent. pytest has neither on its
+  own; lesson A2.10 gives the suite a report that has them.
+
 ## Gherkin: tried on a branch, not used here
 
 Lesson A2.3 tried Gherkin with pytest-bdd on the branch

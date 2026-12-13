@@ -6,6 +6,7 @@ from playwright.sync_api import APIRequestContext
 from shoplab_suite.api.accounts_api import AccountsApi
 from shoplab_suite.api.api_error import read_error
 from shoplab_suite.api.cart_api import CartApi
+from shoplab_suite.api.expect_status import expect_status
 from shoplab_suite.api.orders_api import (
     OrderRequest,
     OrdersApi,
@@ -47,7 +48,7 @@ class TestOrdersApi:
         response = OrdersApi(customer.request).list()
 
         # Assert
-        assert response.status == 200
+        expect_status(response, 200)
         assert read_orders(response) == []
 
     def test_a_customer_who_signs_in_again_can_read_the_orders(
@@ -62,9 +63,9 @@ class TestOrdersApi:
         sign_in = accounts_api.sign_in(customer.email, CUSTOMER_PASSWORD)
 
         # Assert
-        assert sign_in.status == 200
+        expect_status(sign_in, 200)
         response = OrdersApi(customer.request).list()
-        assert response.status == 200
+        expect_status(response, 200)
 
     def test_a_placed_order_can_be_read_back(
         self,
@@ -78,10 +79,10 @@ class TestOrdersApi:
         placed = orders_api.place(checkout_details())
 
         # Assert
-        assert placed.status == 201
+        expect_status(placed, 201)
         order_id = read_order(placed).id
         read = orders_api.read(order_id)
-        assert read.status == 200
+        expect_status(read, 200)
         order = read_order(read)
         assert order.id == order_id
         assert order.status == "processing"
@@ -97,19 +98,19 @@ class TestOrdersApi:
         orders_api = OrdersApi(customer.request)
         add_to_cart(customer.request, 11)
         placed = orders_api.place(checkout_details())
-        assert placed.status == 201
+        expect_status(placed, 201)
         order_id = read_order(placed).id
 
         # Act
         response = orders_api.cancel(order_id)
 
         # Assert
-        assert response.status == 200
+        expect_status(response, 200)
         order = read_order(response)
         assert order.status == "cancelled"
         assert order.can_cancel is False
         read = orders_api.read(order_id)
-        assert read.status == 200
+        expect_status(read, 200)
         assert read_order(read).status == "cancelled"
 
 
@@ -143,7 +144,7 @@ class TestPhoneRuleAtCheckout:
         )
 
         # Assert
-        assert placed.status == 201
+        expect_status(placed, 201)
         assert read_order(placed).phone == phone
 
     @pytest.mark.parametrize("phone", REFUSED_PHONES)
@@ -156,18 +157,18 @@ class TestPhoneRuleAtCheckout:
         placed = orders_api.place(checkout_details(phone=phone))
 
         # Assert
-        assert placed.status == 400
+        expect_status(placed, 400)
         error = read_error(placed)
         assert error.code == "validation_failed"
         assert error.fields is not None
         assert list(error.fields) == ["phone"]
         orders = orders_api.list()
-        assert orders.status == 200
+        expect_status(orders, 200)
         assert read_orders(orders) == []
 
         # Clean up
         removed = CartApi(customer.request).remove(item_id)
-        assert removed.status == 200
+        expect_status(removed, 200)
 
 
 @pytest.mark.sl8
@@ -181,7 +182,7 @@ class TestWhatTheOrdersApiRefuses:
         email = sign_up_customer(api_request)
         add_to_cart(api_request, 11)
         placed = orders_api.place(checkout_details())
-        assert placed.status == 201
+        expect_status(placed, 201)
         order_id = read_order(placed).id
         sign_up_customer(api_request)
 
@@ -189,14 +190,14 @@ class TestWhatTheOrdersApiRefuses:
         response = orders_api.cancel(order_id)
 
         # Assert
-        assert response.status == 404
+        expect_status(response, 404)
         assert read_error(response).code == "not_found"
         sign_in = AccountsApi(api_request).sign_in(email, CUSTOMER_PASSWORD)
-        assert sign_in.status == 200
+        expect_status(sign_in, 200)
         read = orders_api.read(order_id)
-        assert read.status == 200
+        expect_status(read, 200)
         assert read_order(read).status == "processing"
 
         # Clean up
         cancelled = orders_api.cancel(order_id)
-        assert cancelled.status == 200
+        expect_status(cancelled, 200)

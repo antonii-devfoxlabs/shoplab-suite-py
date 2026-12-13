@@ -5,6 +5,7 @@ import pytest
 from playwright.sync_api import APIRequestContext
 
 from shoplab_suite.api.accounts_api import AccountsApi, SignUpDetails
+from shoplab_suite.api.expect_status import expect_status
 from shoplab_suite.api.orders_api import OrdersApi, read_orders
 from shoplab_suite.settings import runs_on_ci, settings, worker_id
 
@@ -66,7 +67,7 @@ def new_customer() -> SignUpDetails:
 def sign_up_customer(api_request: APIRequestContext) -> str:
     customer = new_customer()
     response = AccountsApi(api_request).sign_up(customer)
-    assert response.status == 201
+    expect_status(response, 201)
     return customer.email
 
 
@@ -75,8 +76,8 @@ def sign_up_customer(api_request: APIRequestContext) -> str:
 def cancel_open_orders(api_request: APIRequestContext) -> None:
     orders_api = OrdersApi(api_request)
     response = orders_api.list()
-    assert response.status == 200
+    expect_status(response, 200)
     for order in read_orders(response):
         if order.can_cancel:
             cancelled = orders_api.cancel(order.id)
-            assert cancelled.status == 200
+            expect_status(cancelled, 200)

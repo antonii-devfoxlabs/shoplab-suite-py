@@ -1,6 +1,7 @@
 import pytest
 from playwright.sync_api import BrowserContext, Page, expect
 
+from shoplab_suite.api.expect_status import expect_status
 from shoplab_suite.components.cart_table import CartTable
 from shoplab_suite.components.site_header import SiteHeader
 from shoplab_suite.pages.catalogue_page import CataloguePage
@@ -42,7 +43,7 @@ def test_adding_desk_mat_puts_one_line_in_the_cart(
     page.goto("/cart")
 
     # Assert
-    assert add_response.status == 201
+    expect_status(add_response, 201)
     cart_table = CartTable(page)
     expect(cart_table.row("Desk Mat")).to_have_count(1)
 

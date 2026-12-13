@@ -2,6 +2,7 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from shoplab_suite.api.cart_api import CartApi
+from shoplab_suite.api.expect_status import expect_status
 from shoplab_suite.components.cart_table import CartTable
 from shoplab_suite.helpers.cart import add_to_cart
 from shoplab_suite.pages.catalogue_page import CataloguePage
@@ -42,7 +43,7 @@ class TestCartLines:
 
         # Clean up
         removed = CartApi(page.request).remove(cable_item_id)
-        assert removed.status == 200
+        expect_status(removed, 200)
 
 
 class TestWhenTheCartCannotLoad:
