@@ -26,6 +26,11 @@ named in one file, so that the name can mean only one thing.
   machine.
 - **Every engine is in it.** The image holds Chromium, Firefox and
   WebKit, so a job that runs other engines needs no second image.
+- **Git in the image.** The job runs as root, and the suite's folder
+  belongs to the runner's user, so git refuses the folder as "dubious
+  ownership". A job that runs git trusts the folder in a step of its
+  own. Without it, the step Get the history printed "No history yet"
+  on a branch that had one.
 - **On your computer** uv installs the Python of `.python-version` and
   the packages of `uv.lock`, and `uv run playwright install chromium`
   downloads the browser made for the locked Playwright. Your system

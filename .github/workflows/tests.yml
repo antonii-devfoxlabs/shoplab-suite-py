@@ -37,6 +37,12 @@ jobs:
       - name: Get the suite's code
         uses: actions/checkout@v7
 
+      - name: Let git trust the suite's folder
+        # The folder belongs to the runner's user, and the job runs as root
+        # in the image, so git refuses it as "dubious ownership". Without
+        # this line, Get the history finds no history (lesson A2.13)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Install uv
         # Name a whole version: on 8 Dec 2026 this action had no @v10 tag
         uses: astral-sh/setup-uv@v10.4.2
@@ -206,6 +212,12 @@ jobs:
           # The whole history: a checkout of one commit has no
           # branch to compare with
           fetch-depth: 0
+
+      - name: Let git trust the suite's folder
+        # The folder belongs to the runner's user, and the job runs as root
+        # in the image, so git refuses it as "dubious ownership". Without
+        # this line, git diff below fails (lesson A2.13)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
