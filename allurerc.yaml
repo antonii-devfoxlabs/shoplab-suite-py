@@ -11,7 +11,7 @@ plugins:
     options:
       singleFile: true
 # The history: one line per report, newest last. The next report reads
-# it and shows each test's last runs. The pipeline keeps it on the
-# branch history; on your computer it stays in report/
+# it and shows each test's last runs. It stays in report/, on your
+# computer
 historyPath: report/history.jsonl
 historyLimit: 30

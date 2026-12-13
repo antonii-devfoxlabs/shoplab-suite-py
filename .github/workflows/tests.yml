@@ -63,103 +63,20 @@ jobs:
           # that sign up a customer run here too
           SHOPLAB_ALLOW_SIGN_UP: ${{ vars.SHOPLAB_ALLOW_SIGN_UP }}
 
-      - name: Write the summary
-        # The run's Summary page, from the JUnit XML of the last pytest
-        # above. Also after a red step: a red run is when people need it
-        # most (lessons 2.8.4 and A2.11)
-        if: ${{ !cancelled() && hashFiles('report/junit.xml') != '' }}
-        run: >-
-          uv run python scripts/summary.py report/junit.xml
-          >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Install Node.js for Allure Report
-        if: ${{ !cancelled() && hashFiles('report/allure-results/*') != '' }}
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Get the history
-        # main's earlier runs, from the branch history, so the report
-        # shows each test's last runs. The first run finds none
-        if: ${{ !cancelled() && hashFiles('report/allure-results/*') != '' }}
-        run: >-
-          git fetch --depth=1 origin history
-          && git show FETCH_HEAD:history.jsonl > report/history.jsonl
-          || echo "No history yet: this report starts it"
-
-      - name: Write the Allure report
-        # allurerc.yaml says where the results are, and where the report,
-        # one HTML file, and the history with this run added go
-        if: ${{ !cancelled() && hashFiles('report/allure-results/*') != '' }}
-        run: npx --yes allure@3.34.1 generate --clean
-
       - name: Keep the report and the evidence
-        if: ${{ !cancelled() && hashFiles('report/allure-results/*') != '' }}
+        # Also after a red step: a red run is when you need it most. The
+        # JUnit XML and Allure's results, read as docs/reports.md says
+        # (lesson A2.11). Lesson A2.12 writes the report here
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: allure-report
-          # The report, and the traces of the failed tests beside it
+          name: pytest-report
+          # Both folders in one artifact, beside each other as on your
+          # computer
           path: |
-            report/allure/
+            report/
             test-results/
           retention-days: 30
-
-      - name: Hand this run's history to the history job
-        if: >-
-          ${{ !cancelled() && hashFiles('report/history.jsonl') != ''
-          && (github.event_name == 'push'
-          || github.event_name == 'schedule') }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: history
-          path: report/history.jsonl
-          retention-days: 1
-
-  history:
-    # After a push to main and every night, this run's line goes onto the
-    # branch history: one line per run, kept as long as the repository.
-    # A pull request's run is not main's history (lesson 2.8.4)
-    needs: test
-    # Also after a red test job: a red run belongs in the history too
-    if: >-
-      ${{ !cancelled()
-      && (github.event_name == 'push' || github.event_name == 'schedule') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # The one job whose token can write. It installs nothing and runs no
-    # package, so no package's code ever runs beside the token (2.8.6)
-    permissions:
-      contents: write
-    # Two runs never push the branch at once: the second one waits
-    concurrency: history
-    steps:
-      - name: Get the suite's code
-        uses: actions/checkout@v7
-
-      - name: Get this run's history
-        id: download
-        # A test job that stopped before its tests ran hands over none
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          name: history
-          path: ${{ runner.temp }}
-
-      - name: Add this run's line to the branch history
-        if: steps.download.outcome == 'success'
-        # Allure writes the newest run last. Only that line is added, to
-        # the branch as it is now, and the last 30 runs are kept
-        run: |
-          git fetch origin history && git switch history \
-            || git switch --orphan history
-          tail -n 1 "$RUNNER_TEMP/history.jsonl" >> history.jsonl
-          tail -n 30 history.jsonl > kept.jsonl
-          mv kept.jsonl history.jsonl
-          git add history.jsonl
-          git -c user.name="github-actions[bot]" \
-            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit --quiet -m "Add run $GITHUB_RUN_ID"
-          git push --quiet origin history
 
   burn-in:
     # Before a pull request is merged, every test file it adds or changes
@@ -211,8 +128,7 @@ jobs:
           SHOPLAB_ALLOW_SIGN_UP: ${{ vars.SHOPLAB_ALLOW_SIGN_UP }}
 
       - name: Keep the report
-        # The JUnit XML and Allure's results: npx allure generate in the
-        # unzipped folder writes their report
+        # The JUnit XML and Allure's results (docs/reports.md)
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:

@@ -113,7 +113,7 @@ each row into this suite.
 | Follow the `import` of a fixture      | `--fixtures`, `--fixtures-per-test`         | pytest                  | A1.7         |
 | `console.log` shows in the output     | `-s`, to see what tests print               | pytest                  | A1.7         |
 | `[setup]` first in every run          | `--setup-show`: `SETUP S shared_customer`   | pytest                  | A1.12        |
-| `npx playwright show-report`          | `npx allure@3.34.1 generate --clean`, then open `report/allure/index.html`; `playwright show-trace` | Allure Report, Playwright | A2.11, A1.16 |
+| `npx playwright show-report`          | `npx --yes allure@3.34.1 generate --clean`, then open `report/allure/index.html`; `playwright show-trace` | Allure Report, Playwright | A2.11, A1.16 |
 | `--workers=2`                         | `-n 2`                                      | pytest-xdist            | A1.17        |
 | `--workers=1`                         | `-n 1`; `-n 0` for no workers at all        | pytest-xdist            | A1.17        |
 | A whole file per worker, the default  | `--dist loadfile`                           | pytest-xdist            | A1.17        |
@@ -150,7 +150,7 @@ each row into this suite.
 | `npm run smoke`, `--grep @smoke`              | `uv run pytest -m smoke`                                    | pytest             | A1.18  |
 | `npm run check`                               | The four commands of the README, in one step                | Ruff, mypy, pytest | A1.18  |
 | `skipSignUpOnCiUnlessAllowed()`               | `skip_sign_up_on_ci_unless_allowed()`, `pytest.skip`        | pytest             | A1.18  |
-| The artifact `playwright-report`              | The artifact `allure-report`: `report/allure/` and `test-results/` | GitHub      | A1.18, A2.11 |
+| The artifact `playwright-report`              | The artifact `pytest-report`: `report/` and `test-results/` | GitHub             | A1.18  |
 
 ## Extending the runner
 
@@ -338,8 +338,8 @@ selection, in pytest (lessons 2.7.1, 2.7.2, 2.7.7 and A2.10,
 
 ## Reports
 
-The TypeScript suite's report, summary and history, in pytest (lessons
-2.3.8, 2.8.4 and A2.11, `docs/reports.md`).
+The TypeScript suite's report, its steps and attachments, in pytest (lessons
+2.3.8 and A2.11, `docs/reports.md`).
 
 | In shoplab-suite                            | In shoplab-suite-py                                  | Who does it   | Lesson |
 | ------------------------------------------- | ---------------------------------------------------- | ------------- | ------ |
@@ -347,6 +347,3 @@ The TypeScript suite's report, summary and history, in pytest (lessons
 | `testInfo.attach("seed", { body })`         | `allure.attach(body, name="seed")`                   | allure-pytest | A2.11  |
 | Every action and check, a step of its own   | Only the steps you name; the trace has every action  | allure-pytest | A2.11  |
 | The screenshot, on the test's report page   | `shoplab_suite/plugins/evidence.py` attaches it      | The suite     | A2.11  |
-| `scripts/summary.ts`, from `results.json`   | `scripts/summary.py`, from `report/junit.xml`        | The suite     | A2.11  |
-| `scripts/history.ts`, the branch `history`  | Allure's `history.jsonl`, on the branch `history`    | Allure Report | A2.11  |
-| `scripts/notify.ts`, `config/triage.ts`     | Not translated: the team keeps one notice, one rota  | Nobody        | A2.11  |

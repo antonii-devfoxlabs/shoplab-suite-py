@@ -13,7 +13,7 @@ Python (lesson A2.2).
 | Page and API client | How to reach the shop: its pages, its API          | `shoplab_suite/pages/`, `components/`, `api/`             |
 | Core                | What every test runs on: runner, browser, requests | pytest, pytest-playwright, `shoplab_suite/plugins/`       |
 | Configuration       | Where and how: the shop's address, time limits     | `pyproject.toml`, `conftest.py`, `settings.py`, `config/` |
-| Reporting           | What a run tells people: reports, traces           | Allure, JUnit XML, `scripts/summary.py` (`docs/reports.md`) |
+| Reporting           | What a run tells people: reports, traces           | Allure and JUnit XML (`docs/reports.md`)                  |
 
 `shoplab_suite/helpers/` holds single steps that tests and fixtures
 share, such as putting a product in the cart through the API. They
