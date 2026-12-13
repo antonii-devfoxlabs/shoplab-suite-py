@@ -1,0 +1,17 @@
+# Allure Report's settings (lesson A2.11). uv run pytest writes the
+# results; npx allure generate reads them and writes the report people
+# open, as Playwright Test's HTML report.
+name: ShopLab suite in Python
+# Where pytest leaves the results: --alluredir in pyproject.toml
+resultsDir: report/allure-results
+# The report: one HTML file that opens with a double-click, no server
+output: report/allure
+plugins:
+  awesome:
+    options:
+      singleFile: true
+# The history: one line per report, newest last. The next report reads
+# it and shows each test's last runs. The pipeline keeps it on the
+# branch history; on your computer it stays in report/
+historyPath: report/history.jsonl
+historyLimit: 30

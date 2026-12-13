@@ -3,11 +3,14 @@ name = "shoplab-suite-py"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
+    # Writes what each test did, its steps and attachments included, to
+    # report/allure-results/. Allure Report turns that folder into the
+    # report people open, as the html reporter (lesson A2.11)
+    "allure-pytest==2.16.2",
     "filelock==4.5.3",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "pypdf==7.3.1",
-    "pytest-html==4.2.0",
     "pytest-playwright==0.10.0",
     # Every run takes the tests in a new random order, and names its seed
     # in the header, as --shuffle in the TypeScript suite (lesson A2.8)
@@ -36,11 +39,12 @@ strict = true
 # passes leaves nothing. Workers take the tests one at a time, as
 # fullyParallel in its config (lesson 10.7): auto starts a worker per
 # logical core, and -n 0 in a command turns them off (lesson A1.17).
-# Every run writes an HTML report to report/, as the html reporter of
-# its config (lesson 10.6). Not into test-results/: pytest-playwright
-# deletes that folder at each worker's first test (lesson A1.18).
 # --dist loadgroup hands out single tests as load does, and sends the
-# tests of one xdist_group to one worker (lesson A2.10).
+# tests of one xdist_group to one worker (lesson A2.10). Every run writes
+# two records to report/, for machines and for people: JUnit XML, as the
+# json reporter of its config, and Allure's results, emptied first. Not
+# into test-results/: pytest-playwright deletes that folder at each
+# worker's first test (lessons A1.18 and A2.11).
 addopts = [
     "--device",
     "Desktop Chrome",
@@ -52,9 +56,11 @@ addopts = [
     "auto",
     "--dist",
     "loadgroup",
-    "--html",
-    "report/index.html",
-    "--self-contained-html",
+    "--junitxml",
+    "report/junit.xml",
+    "--alluredir",
+    "report/allure-results",
+    "--clean-alluredir",
 ]
 # Each test may take 30 seconds in all, as timeout: 30_000 in the
 # TypeScript suite's config (lesson 5.5). pytest-timeout reads it.

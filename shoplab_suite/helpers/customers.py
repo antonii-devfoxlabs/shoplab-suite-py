@@ -1,6 +1,7 @@
 import uuid
 from dataclasses import dataclass
 
+import allure
 import pytest
 from playwright.sync_api import APIRequestContext
 
@@ -84,24 +85,26 @@ def new_customer() -> SignUpDetails:
 # in at once, in the request context that sent the sign-up.
 def sign_up_customer(api_request: APIRequestContext) -> str:
     customer = new_customer()
-    response = AccountsApi(api_request).sign_up(customer)
-    expect_status(response, 201)
-    return customer.email
+    with allure.step("sign up a new invented customer"):
+        response = AccountsApi(api_request).sign_up(customer)
+        expect_status(response, 201)
+        return customer.email
 
 
 # Signs in to an account that is already on the shop
 def sign_in_to(api_request: APIRequestContext, account: PoolAccount) -> None:
-    response = AccountsApi(api_request).sign_in(
-        account.email,
-        account.password,
-    )
-    if response.status == 401:
-        pytest.fail(
-            f"{account.email} cannot sign in: the pool has no such "
-            "account. Run the suite once where it may sign up, and the "
-            "account_pool fixture makes the missing ones.",
+    with allure.step(f"sign in to {account.email}"):
+        response = AccountsApi(api_request).sign_in(
+            account.email,
+            account.password,
         )
-    expect_status(response, 200)
+        if response.status == 401:
+            pytest.fail(
+                f"{account.email} cannot sign in: the pool has no such "
+                "account. Run the suite once where it may sign up, and "
+                "the account_pool fixture makes the missing ones.",
+            )
+        expect_status(response, 200)
 
 
 # A customer no other test uses while this test runs, signed in on the
@@ -126,30 +129,32 @@ def sign_in_own_customer(
 # out of the cart at once, whatever the test left there, so what is left
 # is placed as an order here, and cancel_open_orders cancels it.
 def place_what_is_left_in_the_cart(api_request: APIRequestContext) -> None:
-    response = CartApi(api_request).read()
-    expect_status(response, 200)
-    if read_cart(response).lines:
-        placed = OrdersApi(api_request).place(
-            OrderRequest(
-                delivery_method="courier",
-                full_name="Ana Lopez",
-                phone="+44 20 7946 0000",
-                address_line="1 Test Street",
-                city="London",
-                postcode="SW1A1AA",
-                idempotency_key=f"order-{uuid.uuid4()}",
-            ),
-        )
-        expect_status(placed, 201)
+    with allure.step("place what the test left in the cart"):
+        response = CartApi(api_request).read()
+        expect_status(response, 200)
+        if read_cart(response).lines:
+            placed = OrdersApi(api_request).place(
+                OrderRequest(
+                    delivery_method="courier",
+                    full_name="Ana Lopez",
+                    phone="+44 20 7946 0000",
+                    address_line="1 Test Street",
+                    city="London",
+                    postcode="SW1A1AA",
+                    idempotency_key=f"order-{uuid.uuid4()}",
+                ),
+            )
+            expect_status(placed, 201)
 
 
 # Cancels every order of the signed-in customer that can still be
 # cancelled
 def cancel_open_orders(api_request: APIRequestContext) -> None:
-    orders_api = OrdersApi(api_request)
-    response = orders_api.list()
-    expect_status(response, 200)
-    for order in read_orders(response):
-        if order.can_cancel:
-            cancelled = orders_api.cancel(order.id)
-            expect_status(cancelled, 200)
+    with allure.step("cancel the customer's open orders"):
+        orders_api = OrdersApi(api_request)
+        response = orders_api.list()
+        expect_status(response, 200)
+        for order in read_orders(response):
+            if order.can_cancel:
+                cancelled = orders_api.cancel(order.id)
+                expect_status(cancelled, 200)

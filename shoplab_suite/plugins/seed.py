@@ -2,6 +2,7 @@ import secrets
 from collections.abc import Generator
 from random import Random
 
+import allure
 import pytest
 
 # The suite's own plugin (lesson A2.1): random numbers that come from a
@@ -40,6 +41,13 @@ def random(request: pytest.FixtureRequest) -> Random:
     if seed is None:
         seed = secrets.randbelow(2**32)
     request.node.stash[SEED] = seed
+    # The seed goes into the report too, as testInfo.attach("seed") in
+    # the TypeScript suite: a red test's page shows it (lesson A2.11)
+    allure.attach(
+        str(seed),
+        name="seed",
+        attachment_type=allure.attachment_type.TEXT,
+    )
     return Random(seed)
 
 

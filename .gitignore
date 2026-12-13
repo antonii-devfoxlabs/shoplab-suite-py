@@ -9,7 +9,8 @@ playwright/.auth/
 # What a failed test keeps: screenshots and traces. A trace holds the
 # cookies the test sent, so it never goes into Git.
 test-results/
-# The HTML report of the last run (lesson A1.18)
+# What the last run wrote for machines and for people: JUnit XML,
+# Allure's results, its report and its history (lessons A1.18, A2.11)
 report/
 # What pytest-testmon knows about the last runs on this computer: which
 # test ran which code (lesson A2.10). Yours alone, like report/

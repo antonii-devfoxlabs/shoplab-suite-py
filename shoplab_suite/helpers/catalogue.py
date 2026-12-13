@@ -1,3 +1,4 @@
+import allure
 from playwright.sync_api import APIRequestContext
 
 from shoplab_suite.api.expect_status import expect_status
@@ -23,8 +24,9 @@ def products_in(
     kept = _categories.get(category)
     if kept is not None:
         return kept
-    response = ProductsApi(api_request).search_in(category, "")
-    expect_status(response, 200)
-    products = tuple(read_product_list(response).products)
-    _categories[category] = products
-    return products
+    with allure.step(f"read the {category} products"):
+        response = ProductsApi(api_request).search_in(category, "")
+        expect_status(response, 200)
+        products = tuple(read_product_list(response).products)
+        _categories[category] = products
+        return products

@@ -13,7 +13,7 @@ Python (lesson A2.2).
 | Page and API client | How to reach the shop: its pages, its API          | `shoplab_suite/pages/`, `components/`, `api/`             |
 | Core                | What every test runs on: runner, browser, requests | pytest, pytest-playwright, `shoplab_suite/plugins/`       |
 | Configuration       | Where and how: the shop's address, time limits     | `pyproject.toml`, `conftest.py`, `settings.py`, `config/` |
-| Reporting           | What a run tells people: reports, traces           | pytest-html and `addopts` in `pyproject.toml`             |
+| Reporting           | What a run tells people: reports, traces           | Allure, JUnit XML, `scripts/summary.py` (`docs/reports.md`) |
 
 `shoplab_suite/helpers/` holds single steps that tests and fixtures
 share, such as putting a product in the cart through the API. They
@@ -148,9 +148,10 @@ must be in the red itself (lessons 2.3.8 and A2.6):
 - **A message says why; it never hides what.** `assert x, "why"` keeps
   pytest's values under the message. `expect(x, "why")` takes the place
   of Playwright's first line, so use it where that line adds nothing.
-- **Steps and attachments: not yet.** The TypeScript suite names its
-  shared steps and attaches the data it sent. pytest has neither on its
-  own; lesson A2.10 gives the suite a report that has them.
+- **Steps and attachments come from Allure.** pytest has neither on its
+  own. A helper names its step with `with allure.step("…"):`, in the
+  shop's words, and `allure.attach` puts data on the test's page in the
+  report (lesson A2.11, `docs/reports.md`).
 
 ## Data across workers
 

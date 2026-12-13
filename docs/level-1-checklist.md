@@ -57,8 +57,9 @@ of evidence can say no: break it once, and watch it change.
 ## 6. A red test leaves what a diagnosis needs
 
 - [ ] `addopts` in `pyproject.toml` keeps a screenshot and a trace of
-      every failed test, and writes the HTML report. pytest never
-      retries, so a red shows the first time.
+      every failed test, and writes the report's results (an HTML
+      report until lesson A2.11, Allure since). pytest never retries
+      on your computer, so a red shows the first time.
 - [ ] shoplab-suite's `docs/bug-report.md` says how to report a red
       that is the shop's fault.
 

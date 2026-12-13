@@ -24,7 +24,9 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                         |
 | `docs/flakiness.md`                       | Flaky tests: burn-in and a new order (A2.8); reruns and quarantine (A2.9)                                 |
 | `docs/speed.md`                           | Speed: durations, distribution modes, a worker group, the last failed first, testmon (A2.10)              |
+| `docs/reports.md`                         | Reports for machines and people: JUnit XML, Allure, the summary, the history (A2.11)                      |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                      |
+| `allurerc.yaml`                           | Allure Report's settings: the results, the one-file report, the history (A2.11)                           |
 | `conftest.py`                             | How every run is set up: the suite's plugins, the shop's address, English pages, deadlines                |
 | `uv.lock`                                 | The exact version of every package, written by uv                                                         |
 | `.python-version`                         | The Python the suite runs on: 3.14                                                                        |
@@ -43,6 +45,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/ui/test_checkout.py`               | The checkout form, per new customer: an order, each empty field (soft)                                    |
 | `tests/ui/test_sign_up.py`                | A new customer signs up through the form                                                                  |
 | `tests/test_code_rules.py`                | Read the suite's code: no fixed sleep, no pause, no comment that silences a check, the layer rule         |
+| `tests/test_summary.py`                   | The summary's verdicts: a test that passed only on its rerun is flaky (A2.11)                             |
 | `tests/api/test_catalogue.py`             | The products API: search, each name a subtest, name order, with no browser                                |
 | `tests/api/test_catalogue_pages.py`       | The products API's pages: five products a page, the page picked by a seed                                 |
 | `tests/api/test_sorting.py`               | The products API: a sort by name keeps the same Stationery products (A2.8)                                |
@@ -76,6 +79,8 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `shoplab_suite/plugins/seed.py`           | The suite's own plugin: `--shoplab-seed`, a line in the header, the `random` fixture, a red's seed (A2.1) |
 | `shoplab_suite/plugins/quarantine.py`     | `--quarantine-check`: every quarantined test names its owner, its issue and a date (A2.9)                 |
 | `shoplab_suite/plugins/flaky.py`          | Names each test that passed only on its rerun; `--fail-on-flaky` with workers too (A2.9)                  |
+| `shoplab_suite/plugins/evidence.py`       | A failed page test's report shows the page as it was when it failed (A2.11)                               |
+| `scripts/summary.py`                      | The run's Summary page on GitHub, read from the JUnit XML (A2.11)                                         |
 | `shoplab_suite/*/__init__.py`             | Empty: make `pages`, `components`, `api`, `helpers` and `plugins` packages inside it                      |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
@@ -173,6 +178,13 @@ shared customer signs in once. `--ff` runs the last failures first, and
 pytest-testmon runs only the tests that ran the code you changed, on
 your own computer. `docs/speed.md` holds the numbers and the limits.
 
+Lesson A2.11 gives the suite reports for machines and for people.
+pytest writes JUnit XML, and `scripts/summary.py` turns it into the
+run's Summary page. Allure takes the place of pytest-html: the helpers
+name their steps, the seed and a failed page are attached, and each
+report reads the history of `main`, kept on the branch `history`.
+`docs/reports.md` says why Allure, and what it costs.
+
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -217,16 +229,21 @@ A failed test leaves a screenshot of its last page and a trace in
 that folder first. Open a trace with
 `uv run playwright show-trace <path to trace.zip>`.
 
-Every run also writes an HTML report, `report/index.html`: every test
-with its verdict, and for a failed test its error, its screenshot and a
-link to its trace. Open it in your browser.
+Every run also writes two records to `report/`: JUnit XML for
+machines, and Allure's results for people. To see the report, run
+`npx allure@3.34.1 generate` (it needs Node.js) and double-click
+`report/allure/index.html`: every test with its verdict, and for a
+failed test its error, its steps, its seed and the page as it was
+(`docs/reports.md`).
 
 GitHub runs the same four checks on every push to the main branch and
 to every pull request, as `.github/workflows/tests.yml` says, with the
 smoke tests (`uv run pytest -m smoke`) first. There a failed test runs
 once more, and a test that passed only on its rerun still fails the
-run; quarantined tests run in their own job (`docs/flakiness.md`). It keeps `report/` and
-`test-results/` as one artifact, `pytest-report`, for 30 days. There
+run; quarantined tests run in their own job (`docs/flakiness.md`). It writes
+the run's Summary page, and keeps the Allure report and `test-results/`
+as one artifact, `allure-report`, for 30 days. After a push and every
+night, it adds the run to the history on the branch `history`. There
 it skips the tests that sign up a customer, unless the repository's
 variable `SHOPLAB_ALLOW_SIGN_UP` is `yes`.
 
@@ -268,6 +285,7 @@ run would use, after every layer.
 | `a2-l8`    | Lesson A2.8: a burn-in job, and a new order every run  |
 | `a2-l9`    | Lesson A2.9: reruns that hide nothing, and quarantine  |
 | `a2-l10`   | Lesson A2.10: durations, a worker group, testmon       |
+| `a2-l11`   | Lesson A2.11: JUnit XML, Allure, a summary, a history  |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only
