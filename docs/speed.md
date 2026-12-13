@@ -29,8 +29,9 @@ no totals per phase, as `scripts/profile-reporter.ts` has.
 
 Twelve workers halve the wall time, and make each test slower: twelve
 browsers share twelve cores (lesson 2.7.1, test time against wall
-time). The first page test on each worker also pays for its browser in
-`setup`, about 2 s here.
+time). The slowest `setup` rows are checkout tests: their setup signs
+up a new customer, and on a worker's first page test it also starts
+the browser.
 
 ## Distribution modes: `--dist`
 
@@ -82,16 +83,19 @@ once on every worker that gets one of them.
 | `--ff` | Those first, then every other test                 |
 
 pytest keeps the failures in `.pytest_cache`. With workers, `--ff`
-hands the failed tests out first; it does not make them end first. In
-our run the one failed test reported at 74%. For one or two failed
+hands the failed tests out first; it does not make them end first. Our
+failed test waited out the 5-second timeout of `expect`, and the other
+workers reported most of the suite meanwhile: it reported at 74%. For one or two failed
 tests, `-n 0` is quicker: `--lf -n 0` took 5.8–5.9 s, `--lf` on 12
-workers 7.4–7.5 s, most of it starting the workers.
+workers 7.4–7.5 s, most of it starting twelve worker processes that
+each collect the whole suite.
 
 ## Running fewer tests: testmon
 
-pytest-testmon records which lines of the suite's code each test ran,
-in `.testmondata` (left out of Git). On the next run with `--testmon`
-it runs only the tests that ran a line you changed since.
+pytest-testmon records which functions and methods of the suite's code
+each test ran, in `.testmondata` (left out of Git). On the next run
+with `--testmon` it runs only the tests that ran a function you changed
+since.
 
 ```bash
 uv run pytest --testmon
@@ -104,7 +108,8 @@ The second command lists the tests it would run, and runs none.
   Add to Cart on the product page. A diff of the test files, as the
   burn-in takes, selects none.
 - With nothing changed it runs no test and ends with exit code 0.
-- A new version of a package selects every test.
+- A new major or minor version of a package (not a patch release), a
+  package added or removed, or a new Python selects every test.
 - It does not see:
   - a file a test reads as text: `tests/test_code_rules.py` reads every
     Python file, and runs none of them;
@@ -112,7 +117,7 @@ The second command lists the tests it would run, and runs none.
     the tests that ran it first (14 of 31 page tests in our run);
   - the shop: a new `SHOPLAB_URL`, or a change in the shop itself,
     selects nothing.
-- `-m`, `-k` or a test's node id turn the selection off: it runs every
+- `-m`, `-k`, `--lf` or a test's node id turn the selection off: it runs every
   test they pick, and only puts the likely failures first.
   `--testmon-forceselect` keeps both.
 
