@@ -150,7 +150,7 @@ Lesson A2.8 hunts flaky tests. The pipeline's `burn-in` job runs every
 test file a pull request changes ten times, with pytest-repeat, and
 pytest-randomly takes the tests in a new order on every run. It
 translates the sorting test and the Stationery order test, on a list
-each worker keeps as a tuple. The branch `flaky-planted` holds the same
+each worker keeps as a tuple. The branch `kofi-catalogue` holds the same
 two tests before their repair, for the lesson.
 
 ## Run it
