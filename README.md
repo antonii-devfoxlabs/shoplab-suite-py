@@ -22,7 +22,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `docs/runner-map.md`                      | Each job of Playwright Test, and who does it here (A1.1)                                                  |
 | `docs/layers.md`                          | The layers, the package, the fixtures, the API clients, Gherkin, a red (A2.2–6)                           |
 | `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                         |
-| `docs/flakiness.md`                       | Flaky tests: ten copies of each changed test, a new order on every run (A2.8)                             |
+| `docs/flakiness.md`                       | Flaky tests: burn-in and a new order (A2.8); reruns and quarantine (A2.9)                                 |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                      |
 | `conftest.py`                             | How every run is set up: the suite's plugins, the shop's address, English pages, deadlines                |
 | `uv.lock`                                 | The exact version of every package, written by uv                                                         |
@@ -73,6 +73,8 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `shoplab_suite/components/site_header.py` | A component object: the header on every page, with the cart badge                                         |
 | `shoplab_suite/components/cart_table.py`  | A component object: the cart's table, one row per product                                                 |
 | `shoplab_suite/plugins/seed.py`           | The suite's own plugin: `--shoplab-seed`, a line in the header, the `random` fixture, a red's seed (A2.1) |
+| `shoplab_suite/plugins/quarantine.py`     | `--quarantine-check`: every quarantined test names its owner, its issue and a date (A2.9)                 |
+| `shoplab_suite/plugins/flaky.py`          | Names each test that passed only on its rerun; `--fail-on-flaky` with workers too (A2.9)                  |
 | `shoplab_suite/*/__init__.py`             | Empty: make `pages`, `components`, `api`, `helpers` and `plugins` packages inside it                      |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
@@ -153,6 +155,16 @@ translates the sorting test and the Stationery order test, on a list
 each worker keeps as a tuple. The branch `kofi-catalogue` holds the same
 two tests before their repair, for the lesson.
 
+Lesson A2.9 keeps flaky tests from hiding. The pipeline's test job
+runs a failed test once more, with pytest-rerunfailures, and
+`--fail-on-flaky` keeps the run red when only the rerun passed; the
+suite's plugin `plugins/flaky.py` keeps that promise with workers too.
+A test that cannot be repaired today goes into quarantine with the
+marker `quarantine(owner, issue, until)`: `plugins/quarantine.py`
+checks every one, and the pipeline's `quarantine` job runs them apart,
+out of the run's verdict. The branch `catalogue-pages` holds a flaky
+catalogue pages test, for the lesson.
+
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -198,7 +210,9 @@ link to its trace. Open it in your browser.
 
 GitHub runs the same four checks on every push to the main branch and
 to every pull request, as `.github/workflows/tests.yml` says, with the
-smoke tests (`uv run pytest -m smoke`) first. It keeps `report/` and
+smoke tests (`uv run pytest -m smoke`) first. There a failed test runs
+once more, and a test that passed only on its rerun still fails the
+run; quarantined tests run in their own job (`docs/flakiness.md`). It keeps `report/` and
 `test-results/` as one artifact, `pytest-report`, for 30 days. There
 it skips the tests that sign up a customer, unless the repository's
 variable `SHOPLAB_ALLOW_SIGN_UP` is `yes`.
@@ -208,7 +222,7 @@ suite against `docs/level-1-checklist.md` (lesson A1.18).
 
 Every run takes the tests in a new random order (pytest-randomly), and
 the header names its seed: `Using --randomly-seed=<seed>`. To take the
-same order again, give it back with one worker:
+same order again, give it back with no workers:
 `uv run pytest -n 0 --randomly-seed=<seed>`. `-p no:randomly` runs the
 files in their own order. `docs/flakiness.md` says why it needs `-n 0`.
 
@@ -239,6 +253,7 @@ run would use, after every layer.
 | `a2-l6`    | Lesson A2.6: reds that explain themselves              |
 | `a2-l7`    | Lesson A2.7: an account pool, seeded once, and files   |
 | `a2-l8`    | Lesson A2.8: a burn-in job, and a new order every run  |
+| `a2-l9`    | Lesson A2.9: reruns that hide nothing, and quarantine  |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only

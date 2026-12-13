@@ -302,3 +302,19 @@ them by itself. pytest does each with a plugin, or with git
 | `--workers=1`                         | `-n 0`                                                          | pytest-xdist    | A2.8   |
 | `readonly ListedProduct[]`            | `tuple[ListedProduct, ...]`                                     | mypy            | A2.8   |
 | `toSorted()`                          | `sorted()`                                                      | Python          | A2.8   |
+
+## Flaky tests: reruns and quarantine
+
+The TypeScript suite's retry and quarantine, in pytest (lessons 2.6.7,
+2.6.8 and A2.9, `docs/flakiness.md`).
+
+| In shoplab-suite                      | In shoplab-suite-py                            | Who does it             | Lesson |
+| ------------------------------------- | ---------------------------------------------- | ----------------------- | ------ |
+| `--retries=1`                         | `--reruns 1`                                   | pytest-rerunfailures    | A2.9   |
+| `--fail-on-flaky-tests`               | `--fail-on-flaky`, with workers too            | `plugins/flaky.py`      | A2.9   |
+| A retry in a new worker               | A rerun in the same process                    | pytest-rerunfailures    | A2.9   |
+| The tag `@quarantine`                 | `@pytest.mark.quarantine(owner, issue, until)` | pytest                  | A2.9   |
+| `npm run quarantine`                  | `uv run pytest --quarantine-check`             | `plugins/quarantine.py` | A2.9   |
+| `--grep-invert @quarantine`           | `-m "not quarantine"`                          | pytest                  | A2.9   |
+| `--grep @quarantine --repeat-each=10` | `-m quarantine --count=10`                     | pytest-repeat           | A2.9   |
+| `--pass-with-no-tests`                | `\|\| test $? -eq 5`                           | the shell               | A2.9   |

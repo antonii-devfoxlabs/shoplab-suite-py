@@ -12,6 +12,10 @@ dependencies = [
     # Every run takes the tests in a new random order, and names its seed
     # in the header, as --shuffle in the TypeScript suite (lesson A2.8)
     "pytest-randomly==5.1.0",
+    # --reruns runs a failed test again; with --fail-on-flaky a test that
+    # passes only on its rerun still fails the run, as --retries=1
+    # --fail-on-flaky-tests in the TypeScript suite (lesson A2.9)
+    "pytest-rerunfailures==16.7",
     "pytest-timeout==2.4.0",
     "pytest-xdist==3.8.0",
 ]
@@ -64,6 +68,7 @@ markers = [
     "sv7: requirement SV-7 of the services, a shopping list",
     "sv8: requirement SV-8 of the services, a quote",
     "smoke: a few fast tests of the main road, run first (lesson 10.8)",
+    "quarantine(owner, issue, until): kept out of the verdict (A2.9)",
 ]
 
 [dependency-groups]

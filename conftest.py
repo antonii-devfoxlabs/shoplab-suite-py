@@ -9,8 +9,13 @@ from shoplab_suite.settings import settings
 # (lesson A2.2).
 
 # Plugins of the suite's own, loaded before any test is collected:
-# random numbers from a seed (lesson A2.1)
-pytest_plugins = ["shoplab_suite.plugins.seed"]
+# random numbers from a seed (lesson A2.1), the quarantine check, and
+# --fail-on-flaky across workers (lesson A2.9)
+pytest_plugins = [
+    "shoplab_suite.plugins.seed",
+    "shoplab_suite.plugins.quarantine",
+    "shoplab_suite.plugins.flaky",
+]
 
 # Every retrying assertion keeps reading for 5 seconds, as
 # expect: { timeout: 5_000 } in the TypeScript suite's config (lesson 5.5)

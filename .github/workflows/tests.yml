@@ -33,6 +33,13 @@ jobs:
       - name: Install the browser
         run: uv run playwright install --with-deps chromium
 
+      - name: Check the quarantine
+        # Every quarantined test names its owner, its issue and the date
+        # it leaves by. A date that has passed turns this step red, so
+        # the nightly run holds the deadline even on a quiet week
+        # (lessons 2.6.8 and A2.9)
+        run: uv run pytest --quarantine-check
+
       - name: Run the smoke tests
         # The shop's main road first: if it is broken, the run stops
         # here, before the whole suite runs
@@ -42,12 +49,15 @@ jobs:
 
       - name: Check the code and run the tests
         # The four checks of the README, one per line. The step stops at
-        # the first line that fails.
+        # the first line that fails. A failed test runs once more, and
+        # --fail-on-flaky keeps the run red when only the rerun passed:
+        # the rerun detects a flaky test and hides none. The quarantined
+        # tests run in their own job, below (lesson A2.9)
         run: |
           uv run ruff check
           uv run ruff format --check
           uv run mypy .
-          uv run pytest
+          uv run pytest --reruns 1 --fail-on-flaky -m "not quarantine"
         env:
           # Empty unless the repository sets it to yes: then the tests
           # that sign up a customer run here too
@@ -100,7 +110,7 @@ jobs:
         # The test files this branch changed since it left the branch it
         # merges into (the three dots). Not the files a test imports:
         # pytest has no --only-changed. With none, nothing runs and the
-        # step passes
+        # step passes. A quarantined test runs in the quarantine job
         run: |
           changed=$(git diff --name-only --diff-filter=d \
             "origin/$BASE...HEAD" -- "tests/*test_*.py")
@@ -108,7 +118,7 @@ jobs:
             echo "No test file changed: nothing to burn in"
             exit 0
           fi
-          uv run pytest --count=10 $changed
+          uv run pytest --count=10 -m "not quarantine" $changed
         env:
           # The branch the pull request merges into; main for the button
           BASE: ${{ github.base_ref || 'main' }}
@@ -119,5 +129,43 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: burn-in-report
+          path: report/
+          retention-days: 30
+
+  quarantine:
+    # The quarantined tests, ten times each, after each push to main and
+    # every night: their owners get a fresh history to read. A red here
+    # never turns the run red; the job shows it, and the report keeps it
+    # (lessons 2.6.8 and A2.9). Not on a pull request: a red here stops
+    # nothing
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - name: Get the suite's code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install Python and the packages
+        run: uv sync --locked
+
+      - name: Install the browser
+        run: uv run playwright install --with-deps chromium
+
+      - name: Run the quarantined tests ten times
+        # With none in quarantine pytest selects no test and ends with
+        # exit code 5: that one exit code is a pass here
+        run: uv run pytest -m quarantine --count=10 || test $? -eq 5
+        env:
+          SHOPLAB_ALLOW_SIGN_UP: ${{ vars.SHOPLAB_ALLOW_SIGN_UP }}
+
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: quarantine-report
           path: report/
           retention-days: 30
