@@ -189,13 +189,14 @@ count, 6 to 7 s by the durations. "By count" here is
 file, `{}`: pytest-split then gives every shard the same number of
 tests, as `--shard` does.
 
-Each shard ran alone, with all 12 cores of this computer. A runner of
-GitHub has fewer, so there every shard takes longer; the slowest shard
-still sets the end.
+Each shard ran alone, with all 12 cores of this computer. A GitHub
+runner usually has fewer, so there every shard takes longer; the
+slowest shard still sets the end.
 
 `shards.yml` runs only when you start it by hand: the Actions tab,
 Tests in shards, Run workflow. The pipeline of every push stays on one
-machine. Getting ready costs each machine about 32 s (lesson A2.13),
-about as long as the pipeline's tests take on one machine today, so
-three machines would cost three times the machine time and save a few
-seconds.
+machine. In the run of 13 December 2026 (49170800396), getting ready
+took about 35 s and the tests about 10 s ("38 passed, 25 skipped in
+9.54s"). Three machines would each pay the getting ready again: three
+times the machine time, to save a few seconds of tests. GitHub's
+machines change, so these times may too.

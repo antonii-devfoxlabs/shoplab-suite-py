@@ -336,7 +336,8 @@ A2.10 and A2.14, `docs/speed.md`).
 | `--list` with `--only-changed`               | `--testmon --co -q`                                          | pytest-testmon           | A2.10  |
 | Test files that import a changed file        | Tests that ran a changed line, on your computer only         | pytest-testmon           | A2.10  |
 | `--shard=1/3`, a third of the tests by count | `--splits 3 --group 1`, a third of the stored time           | pytest-split             | A2.14  |
-| Every shard, the same list                   | `--randomly-seed=${{ github.run_id }}` in every shard        | pytest-randomly          | A2.14  |
+| Every shard, the same list                   | `--splitting-algorithm least_duration`                       | pytest-split             | A2.14  |
+| A red shard again, in the same order         | `--randomly-seed=${{ github.run_id }}`, then locally `-n 0`  | pytest-randomly          | A2.14  |
 | `config.shard?.current` in the account names | The `shard` fixture, from `--group`                          | The suite                | A2.14  |
 | `merge-reports`, one report from every shard | `scripts/summary.py` with every JUnit XML; one Allure report | The suite, Allure Report | A2.14  |
 
