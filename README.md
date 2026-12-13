@@ -41,7 +41,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/ui/test_checkout.py`               | The checkout form, per new customer: an order, each empty field (soft)                                    |
 | `tests/ui/test_sign_up.py`                | A new customer signs up through the form                                                                  |
 | `tests/test_code_rules.py`                | Read the suite's code: no fixed sleep, no pause, no comment that silences a check, the layer rule         |
-| `tests/api/test_catalogue.py`             | The products API: search, each name a subtest, with no browser                                            |
+| `tests/api/test_catalogue.py`             | The products API: search, each name a subtest, name order, with no browser                                |
 | `tests/api/test_catalogue_pages.py`       | The products API's pages: five products a page, the page picked by a seed                                 |
 | `tests/api/test_cart.py`                  | The cart API: add, change, remove; out of stock; its shape                                                |
 | `tests/api/test_orders.py`                | The orders API, and the phone rule at checkout, per new customer                                          |

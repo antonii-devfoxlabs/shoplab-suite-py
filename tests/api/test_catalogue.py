@@ -28,3 +28,16 @@ def test_searching_for_desk_finds_only_products_with_desk_in_the_name(
     for name in names:
         with subtests.test(name=name):
             assert "desk" in name.lower(), f"{name} has no Desk in its name"
+
+
+def test_search_results_come_in_name_order_a_to_z(
+    api_request: APIRequestContext,
+) -> None:
+    # Act
+    response = ProductsApi(api_request).search("Desk")
+
+    # Assert: the order SL-3 promises, whatever the names are
+    expect_status(response, 200)
+    found = read_product_list(response)
+    names = [product.name for product in found.products]
+    assert names == sorted(names), "the results are not in name order"
