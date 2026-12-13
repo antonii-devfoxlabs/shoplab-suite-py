@@ -30,12 +30,23 @@ from shoplab_suite.settings import settings, worker_count
 # the page parts, and swaps one part for the page tests.
 
 
+@pytest.fixture(scope="session")
+def shard(pytestconfig: pytest.Config) -> int | None:
+    # The shard this run is, from pytest-split's --group: 1 for the first
+    # of --splits shards. None when the run is not split, as
+    # config.shard?.current in the TypeScript suite (lesson A2.14)
+    if pytestconfig.getoption("splits") is None:
+        return None
+    return int(pytestconfig.getoption("group"))
+
+
 @pytest.fixture(scope="session", autouse=True)
 def account_pool(
     playwright: Playwright,
     base_url: str,
     tmp_path_factory: pytest.TempPathFactory,
     worker_id: str,
+    shard: int | None,
 ) -> None:
     # The run makes its own account pool before any test signs in. It
     # makes accounts for every worker it starts, like the TypeScript
@@ -58,7 +69,8 @@ def account_pool(
         if seeded_mark.exists():
             return
         request_context = playwright.request.new_context(base_url=base_url)
-        seeded = seed_account_pool(request_context, worker_count)
+        # A shard seeds the accounts of its own workers (lesson A2.14)
+        seeded = seed_account_pool(request_context, worker_count, shard)
         request_context.dispose()
         signed_up = sum(account.signed_up for account in seeded)
         seeded_mark.write_text(
@@ -88,10 +100,13 @@ def customer_request(api_request: APIRequestContext) -> APIRequestContext:
 
 
 @pytest.fixture
-def customer(customer_request: APIRequestContext) -> Customer:
+def customer(
+    customer_request: APIRequestContext,
+    shard: int | None,
+) -> Customer:
     # Setup: this worker's customer from the pool, or a new invented
     # customer when there is no pool
-    account = sign_in_own_customer(customer_request, "customer")
+    account = sign_in_own_customer(customer_request, "customer", shard)
 
     # Clean before, not after: an earlier test, or a run that stopped
     # half-way, may have left a cart line or an open order here. A

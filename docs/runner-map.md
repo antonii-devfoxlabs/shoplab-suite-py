@@ -65,62 +65,62 @@ each row into this suite.
 
 ## `playwright.config.ts`
 
-| In shoplab-suite                          | In shoplab-suite-py                                           | Who does it       | Lesson       |
-| ----------------------------------------- | ------------------------------------------------------------- | ----------------- | ------------ |
-| `testDir: "./tests"`                      | `testpaths` in `pyproject.toml`                               | pytest            | A1.13        |
-| A typo in the config fails `tsc`          | `strict = true` in `pyproject.toml`                           | pytest            | A1.13        |
-| `workers`, unset: half the logical cores  | `-n auto` in `addopts`: a worker per logical core             | pytest-xdist      | A1.17        |
-| `fullyParallel: true`, one test at a time | `--dist load`; `--dist loadgroup` in `addopts` since A2.10    | pytest-xdist      | A1.17, A2.10 |
-| `timeout` (each test's deadline)          | `timeout = "30"` in `pyproject.toml`                          | pytest-timeout    | A1.8         |
-| `retries: 0`                              | No `--reruns` on your computer; the pipeline reruns once      | pytest            | A1.1, A2.9   |
-| `expect: { timeout }`                     | `expect.set_options` in `conftest.py`                         | Playwright        | A1.8         |
-| `reporter: list`                          | pytest's own lines, `-v`                                      | pytest            | A1.4         |
-| `reporter: html`, `playwright-report/`    | `--alluredir report/allure-results` in `addopts`; Allure Report | allure-pytest     | A1.18, A2.11 |
-| `reporter: json`, `results.json`          | `--junitxml report/junit.xml` in `addopts`                    | pytest            | A2.11        |
-| `baseURL`                                 | A `base_url` fixture in `conftest.py`, from the settings      | pytest            | A2.5         |
-| `settings.SHOPLAB_URL`                    | `settings.url`, from `SHOPLAB_URL`                            | pydantic-settings | A2.5         |
-| `locale: "en-US"`                         | `browser_context_args` in `conftest.py`                       | pytest-playwright | A1.7         |
-| `actionTimeout`, `navigationTimeout`      | A `context` fixture in `conftest.py`                          | Playwright        | A1.8         |
-| `screenshot`, `trace`                     | `--screenshot`, `--tracing` in `addopts`                      | pytest-playwright | A1.16        |
-| `video: "retain-on-failure"`              | `--video retain-on-failure`, for one run                      | pytest-playwright | A1.16        |
-| `outputDir`, emptied every run            | `--output`, emptied every run                                 | pytest-playwright | A1.16        |
-| `projects`: setup, `dependencies`         | A session fixture, `shared_customer`: once per worker         | pytest            | A1.12, A1.17 |
-| `devices["Desktop Chrome"]`               | `--device` in `addopts`                                       | pytest-playwright | A1.13        |
-| A project per browser                     | `--browser`, once per browser                                 | pytest-playwright | A1.13        |
-| `parseEnv` of `.env`, `config/<env>.env`  | `_env_file=` of `Settings`, in `shoplab_suite/settings.py`    | pydantic-settings | A2.5         |
-| `process.env`, in `config/settings.ts` only | `os.environ`, in `shoplab_suite/settings.py` only             | Ruff, TID251      | A2.5         |
+| In shoplab-suite                            | In shoplab-suite-py                                             | Who does it       | Lesson       |
+| ------------------------------------------- | --------------------------------------------------------------- | ----------------- | ------------ |
+| `testDir: "./tests"`                        | `testpaths` in `pyproject.toml`                                 | pytest            | A1.13        |
+| A typo in the config fails `tsc`            | `strict = true` in `pyproject.toml`                             | pytest            | A1.13        |
+| `workers`, unset: half the logical cores    | `-n auto` in `addopts`: a worker per logical core               | pytest-xdist      | A1.17        |
+| `fullyParallel: true`, one test at a time   | `--dist load`; `--dist loadgroup` in `addopts` since A2.10      | pytest-xdist      | A1.17, A2.10 |
+| `timeout` (each test's deadline)            | `timeout = "30"` in `pyproject.toml`                            | pytest-timeout    | A1.8         |
+| `retries: 0`                                | No `--reruns` on your computer; the pipeline reruns once        | pytest            | A1.1, A2.9   |
+| `expect: { timeout }`                       | `expect.set_options` in `conftest.py`                           | Playwright        | A1.8         |
+| `reporter: list`                            | pytest's own lines, `-v`                                        | pytest            | A1.4         |
+| `reporter: html`, `playwright-report/`      | `--alluredir report/allure-results` in `addopts`; Allure Report | allure-pytest     | A1.18, A2.11 |
+| `reporter: json`, `results.json`            | `--junitxml report/junit.xml` in `addopts`                      | pytest            | A2.11        |
+| `baseURL`                                   | A `base_url` fixture in `conftest.py`, from the settings        | pytest            | A2.5         |
+| `settings.SHOPLAB_URL`                      | `settings.url`, from `SHOPLAB_URL`                              | pydantic-settings | A2.5         |
+| `locale: "en-US"`                           | `browser_context_args` in `conftest.py`                         | pytest-playwright | A1.7         |
+| `actionTimeout`, `navigationTimeout`        | A `context` fixture in `conftest.py`                            | Playwright        | A1.8         |
+| `screenshot`, `trace`                       | `--screenshot`, `--tracing` in `addopts`                        | pytest-playwright | A1.16        |
+| `video: "retain-on-failure"`                | `--video retain-on-failure`, for one run                        | pytest-playwright | A1.16        |
+| `outputDir`, emptied every run              | `--output`, emptied every run                                   | pytest-playwright | A1.16        |
+| `projects`: setup, `dependencies`           | A session fixture, `shared_customer`: once per worker           | pytest            | A1.12, A1.17 |
+| `devices["Desktop Chrome"]`                 | `--device` in `addopts`                                         | pytest-playwright | A1.13        |
+| A project per browser                       | `--browser`, once per browser                                   | pytest-playwright | A1.13        |
+| `parseEnv` of `.env`, `config/<env>.env`    | `_env_file=` of `Settings`, in `shoplab_suite/settings.py`      | pydantic-settings | A2.5         |
+| `process.env`, in `config/settings.ts` only | `os.environ`, in `shoplab_suite/settings.py` only               | Ruff, TID251      | A2.5         |
 
 ## Commands
 
-| In shoplab-suite                      | In shoplab-suite-py                         | Who does it             | Lesson       |
-| ------------------------------------- | ------------------------------------------- | ----------------------- | ------------ |
-| `npx playwright test cart.spec.ts`    | `uv run pytest tests/ui/test_cart.py`       | pytest                  | A1.4         |
-| `cart.spec.ts:6`, a line number       | A node id: `"file.py::test_name[chromium]"` | pytest                  | A1.4         |
-| `--list`                              | `--collect-only -q`                         | pytest                  | A1.4         |
-| `-g "desk"`, the title                | `-k desk`, the names; `and`, `or`, `not`    | pytest                  | A1.4         |
-| `--grep "@SL-4"`                      | `-m sl4`; `and`, `or`, `not`                | pytest                  | A1.11        |
-| `--grep-invert "@smoke"`              | `-m "not smoke"`                            | pytest                  | A1.11        |
-| The tags, in `README.md`              | `--markers`, from `pyproject.toml`          | pytest                  | A1.11        |
-| `--headed`                            | `--headed`                                  | pytest-playwright       | A1.4         |
-| `slowMo` in `launchOptions`           | `--slowmo 500`                              | pytest-playwright       | A1.4         |
-| `--debug`                             | `PWDEBUG=1` before the command              | Playwright              | A1.4         |
-| `page.pause()`                        | `page.pause()`, in a headed run             | Playwright              | A1.4         |
-| `--debug` turns off the deadline      | `--timeout 0`, beside `PWDEBUG=1`           | pytest-timeout          | A1.8         |
-| Exit code 1 for any red run           | Exit codes 0 to 6, one per reason           | pytest                  | A1.4         |
-| `--repeat-each=2`                     | `--count=2`                                 | pytest-repeat           | A1.16        |
-| `--last-failed`                       | `--lf`                                      | pytest                  | A1.16        |
-| `npx playwright codegen`              | `playwright codegen --target python-pytest` | Playwright              | A1.6         |
-| Follow the `import` of a fixture      | `--fixtures`, `--fixtures-per-test`         | pytest                  | A1.7         |
-| `console.log` shows in the output     | `-s`, to see what tests print               | pytest                  | A1.7         |
-| `[setup]` first in every run          | `--setup-show`: `SETUP S shared_customer`   | pytest                  | A1.12        |
-| `npx playwright show-report`          | `npx --yes allure@3.34.1 generate --clean`, then open `report/allure/index.html`; `playwright show-trace` | Allure Report, Playwright | A2.11, A1.16 |
-| `--workers=2`                         | `-n 2`                                      | pytest-xdist            | A1.17        |
-| `--workers=1`                         | `-n 1`; `-n 0` for no workers at all        | pytest-xdist            | A1.17        |
-| A whole file per worker, the default  | `--dist loadfile`                           | pytest-xdist            | A1.17        |
-| "Executed in Worker #2" in the report | `-v`: `[gw2]` in front of the test          | pytest-xdist            | A1.17        |
-| `SHOPLAB_URL=… npx playwright test`   | `SHOPLAB_URL=… uv run pytest`               | pydantic-settings       | A2.5         |
-| `SHOPLAB_ENV=services npx playwright …` | `SHOPLAB_ENV=services uv run pytest`        | pydantic-settings       | A2.5         |
-| `npm run settings`                    | `uv run python -m shoplab_suite.show_settings` | Python                  | A2.5         |
+| In shoplab-suite                        | In shoplab-suite-py                                                                                       | Who does it               | Lesson       |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------- | ------------ |
+| `npx playwright test cart.spec.ts`      | `uv run pytest tests/ui/test_cart.py`                                                                     | pytest                    | A1.4         |
+| `cart.spec.ts:6`, a line number         | A node id: `"file.py::test_name[chromium]"`                                                               | pytest                    | A1.4         |
+| `--list`                                | `--collect-only -q`                                                                                       | pytest                    | A1.4         |
+| `-g "desk"`, the title                  | `-k desk`, the names; `and`, `or`, `not`                                                                  | pytest                    | A1.4         |
+| `--grep "@SL-4"`                        | `-m sl4`; `and`, `or`, `not`                                                                              | pytest                    | A1.11        |
+| `--grep-invert "@smoke"`                | `-m "not smoke"`                                                                                          | pytest                    | A1.11        |
+| The tags, in `README.md`                | `--markers`, from `pyproject.toml`                                                                        | pytest                    | A1.11        |
+| `--headed`                              | `--headed`                                                                                                | pytest-playwright         | A1.4         |
+| `slowMo` in `launchOptions`             | `--slowmo 500`                                                                                            | pytest-playwright         | A1.4         |
+| `--debug`                               | `PWDEBUG=1` before the command                                                                            | Playwright                | A1.4         |
+| `page.pause()`                          | `page.pause()`, in a headed run                                                                           | Playwright                | A1.4         |
+| `--debug` turns off the deadline        | `--timeout 0`, beside `PWDEBUG=1`                                                                         | pytest-timeout            | A1.8         |
+| Exit code 1 for any red run             | Exit codes 0 to 6, one per reason                                                                         | pytest                    | A1.4         |
+| `--repeat-each=2`                       | `--count=2`                                                                                               | pytest-repeat             | A1.16        |
+| `--last-failed`                         | `--lf`                                                                                                    | pytest                    | A1.16        |
+| `npx playwright codegen`                | `playwright codegen --target python-pytest`                                                               | Playwright                | A1.6         |
+| Follow the `import` of a fixture        | `--fixtures`, `--fixtures-per-test`                                                                       | pytest                    | A1.7         |
+| `console.log` shows in the output       | `-s`, to see what tests print                                                                             | pytest                    | A1.7         |
+| `[setup]` first in every run            | `--setup-show`: `SETUP S shared_customer`                                                                 | pytest                    | A1.12        |
+| `npx playwright show-report`            | `npx --yes allure@3.34.1 generate --clean`, then open `report/allure/index.html`; `playwright show-trace` | Allure Report, Playwright | A2.11, A1.16 |
+| `--workers=2`                           | `-n 2`                                                                                                    | pytest-xdist              | A1.17        |
+| `--workers=1`                           | `-n 1`; `-n 0` for no workers at all                                                                      | pytest-xdist              | A1.17        |
+| A whole file per worker, the default    | `--dist loadfile`                                                                                         | pytest-xdist              | A1.17        |
+| "Executed in Worker #2" in the report   | `-v`: `[gw2]` in front of the test                                                                        | pytest-xdist              | A1.17        |
+| `SHOPLAB_URL=… npx playwright test`     | `SHOPLAB_URL=… uv run pytest`                                                                             | pydantic-settings         | A2.5         |
+| `SHOPLAB_ENV=services npx playwright …` | `SHOPLAB_ENV=services uv run pytest`                                                                      | pydantic-settings         | A2.5         |
+| `npm run settings`                      | `uv run python -m shoplab_suite.show_settings`                                                            | Python                    | A2.5         |
 
 ## The checks that read the code
 
@@ -142,15 +142,15 @@ each row into this suite.
 
 ## The workflow, `.github/workflows/tests.yml`
 
-| In shoplab-suite                              | In shoplab-suite-py                                         | Who does it        | Lesson |
-| --------------------------------------------- | ----------------------------------------------------------- | ------------------ | ------ |
-| `actions/setup-node@v7`, `.nvmrc`             | `astral-sh/setup-uv@v10.4.2`; uv reads `.python-version`    | uv                 | A1.18  |
-| `npm ci`                                      | `uv sync --locked`                                          | uv                 | A1.18  |
-| `npx playwright install --with-deps chromium` | None since A2.13: the job's image holds the browser         | Microsoft          | A2.13  |
-| `npm run smoke`, `--grep @smoke`              | `uv run pytest -m smoke`                                    | pytest             | A1.18  |
-| `npm run check`                               | The four commands of the README, in one step                | Ruff, mypy, pytest | A1.18  |
-| `skipSignUpOnCiUnlessAllowed()`               | `skip_sign_up_on_ci_unless_allowed()`, `pytest.skip`        | pytest             | A1.18  |
-| The artifact `playwright-report`              | The artifact `allure-report`: `report/allure/` and `test-results/` | GitHub      | A1.18, A2.12 |
+| In shoplab-suite                              | In shoplab-suite-py                                                | Who does it        | Lesson       |
+| --------------------------------------------- | ------------------------------------------------------------------ | ------------------ | ------------ |
+| `actions/setup-node@v7`, `.nvmrc`             | `astral-sh/setup-uv@v10.4.2`; uv reads `.python-version`           | uv                 | A1.18        |
+| `npm ci`                                      | `uv sync --locked`                                                 | uv                 | A1.18        |
+| `npx playwright install --with-deps chromium` | None since A2.13: the job's image holds the browser                | Microsoft          | A2.13        |
+| `npm run smoke`, `--grep @smoke`              | `uv run pytest -m smoke`                                           | pytest             | A1.18        |
+| `npm run check`                               | The four commands of the README, in one step                       | Ruff, mypy, pytest | A1.18        |
+| `skipSignUpOnCiUnlessAllowed()`               | `skip_sign_up_on_ci_unless_allowed()`, `pytest.skip`               | pytest             | A1.18        |
+| The artifact `playwright-report`              | The artifact `allure-report`: `report/allure/` and `test-results/` | GitHub             | A1.18, A2.12 |
 
 ## Extending the runner
 
@@ -195,17 +195,17 @@ read every response through a schema or a model (lessons 2.2.9, 2.2.10
 and A2.4). Python's names are in snake_case and the shop's in
 camelCase, so the models also translate the names.
 
-| In shoplab-suite                             | In shoplab-suite-py                                          | Who does it    | Lesson |
-| -------------------------------------------- | ------------------------------------------------------------ | -------------- | ------ |
-| `api/cart-api.ts`, `class CartApi`           | `shoplab_suite/api/cart_api.py`, `class CartApi`             | Python         | A2.4   |
-| `z.object({ … })`, a schema                  | A model of `ShopModel`, a Pydantic class                     | Pydantic       | A2.4   |
-| `z.infer<typeof cartSchema>`, the type       | Nothing: the model is the type                               | Pydantic, mypy | A2.4   |
-| `readCart`: `.parse(await response.json())`  | `read_cart`: `model_validate_json(response.body())`          | Pydantic       | A2.4   |
-| `z.strictObject`: an unknown field refused   | `extra="forbid"` in `model_config`                           | Pydantic       | A2.4   |
-| `.optional()`                                | `\| None = None`                                             | Pydantic       | A2.4   |
-| `type OrderRequest`: a type only             | `class OrderRequest(ShopRequest)`, checked by mypy           | Pydantic, mypy | A2.4   |
-| `data: details`, the same names as the shop  | `data=details.model_dump(by_alias=True)`: camelCase          | Pydantic       | A2.4   |
-| The lint's `api/**` override                 | `test_api_clients_import_nothing_from_above`                 | pytest         | A2.4   |
+| In shoplab-suite                            | In shoplab-suite-py                                 | Who does it    | Lesson |
+| ------------------------------------------- | --------------------------------------------------- | -------------- | ------ |
+| `api/cart-api.ts`, `class CartApi`          | `shoplab_suite/api/cart_api.py`, `class CartApi`    | Python         | A2.4   |
+| `z.object({ … })`, a schema                 | A model of `ShopModel`, a Pydantic class            | Pydantic       | A2.4   |
+| `z.infer<typeof cartSchema>`, the type      | Nothing: the model is the type                      | Pydantic, mypy | A2.4   |
+| `readCart`: `.parse(await response.json())` | `read_cart`: `model_validate_json(response.body())` | Pydantic       | A2.4   |
+| `z.strictObject`: an unknown field refused  | `extra="forbid"` in `model_config`                  | Pydantic       | A2.4   |
+| `.optional()`                               | `\| None = None`                                    | Pydantic       | A2.4   |
+| `type OrderRequest`: a type only            | `class OrderRequest(ShopRequest)`, checked by mypy  | Pydantic, mypy | A2.4   |
+| `data: details`, the same names as the shop | `data=details.model_dump(by_alias=True)`: camelCase | Pydantic       | A2.4   |
+| The lint's `api/**` override                | `test_api_clients_import_nothing_from_above`        | pytest         | A2.4   |
 
 ## Gherkin, on the branch `bdd-prototype`
 
@@ -322,34 +322,38 @@ The TypeScript suite's retry and quarantine, in pytest (lessons 2.6.7,
 
 ## Speed
 
-The TypeScript suite's profile, ways of sharing out, last failures and
-selection, in pytest (lessons 2.7.1, 2.7.2, 2.7.7 and A2.10,
-`docs/speed.md`).
+The TypeScript suite's profile, ways of sharing out, last failures,
+selection and shards, in pytest (lessons 2.7.1, 2.7.2, 2.7.3, 2.7.7,
+A2.10 and A2.14, `docs/speed.md`).
 
-| In shoplab-suite                          | In shoplab-suite-py                                  | Who does it    | Lesson |
-| ----------------------------------------- | ---------------------------------------------------- | -------------- | ------ |
-| `npm run profile`, the slowest tests      | `--durations=5`: the slowest setup, call, teardown   | pytest         | A2.10  |
-| `fullyParallel: true`, one test at a time | `--dist loadgroup`: single tests, and the groups     | pytest-xdist   | A2.10  |
-| `describe.configure({ mode: "default" })` | `pytest.mark.xdist_group("name")`, with `loadgroup`  | pytest-xdist   | A2.10  |
-| `--last-failed`                           | `--lf`; `--ff` runs them first, then the rest        | pytest         | A2.10  |
-| `--only-changed`, the changed files       | `--testmon`: the tests that ran the changed lines    | pytest-testmon | A2.10  |
-| `--list` with `--only-changed`            | `--testmon --co -q`                                  | pytest-testmon | A2.10  |
-| Test files that import a changed file     | Tests that ran a changed line, on your computer only | pytest-testmon | A2.10  |
+| In shoplab-suite                             | In shoplab-suite-py                                          | Who does it              | Lesson |
+| -------------------------------------------- | ------------------------------------------------------------ | ------------------------ | ------ |
+| `npm run profile`, the slowest tests         | `--durations=5`: the slowest setup, call, teardown           | pytest                   | A2.10  |
+| `fullyParallel: true`, one test at a time    | `--dist loadgroup`: single tests, and the groups             | pytest-xdist             | A2.10  |
+| `describe.configure({ mode: "default" })`    | `pytest.mark.xdist_group("name")`, with `loadgroup`          | pytest-xdist             | A2.10  |
+| `--last-failed`                              | `--lf`; `--ff` runs them first, then the rest                | pytest                   | A2.10  |
+| `--only-changed`, the changed files          | `--testmon`: the tests that ran the changed lines            | pytest-testmon           | A2.10  |
+| `--list` with `--only-changed`               | `--testmon --co -q`                                          | pytest-testmon           | A2.10  |
+| Test files that import a changed file        | Tests that ran a changed line, on your computer only         | pytest-testmon           | A2.10  |
+| `--shard=1/3`, a third of the tests by count | `--splits 3 --group 1`, a third of the stored time           | pytest-split             | A2.14  |
+| Every shard, the same list                   | `--randomly-seed=${{ github.run_id }}` in every shard        | pytest-randomly          | A2.14  |
+| `config.shard?.current` in the account names | The `shard` fixture, from `--group`                          | The suite                | A2.14  |
+| `merge-reports`, one report from every shard | `scripts/summary.py` with every JUnit XML; one Allure report | The suite, Allure Report | A2.14  |
 
 ## Reports
 
 The TypeScript suite's report, summary and history, in pytest (lessons
 2.3.8, 2.8.4, A2.11 and A2.12, `docs/reports.md`).
 
-| In shoplab-suite                            | In shoplab-suite-py                                  | Who does it   | Lesson |
-| ------------------------------------------- | ---------------------------------------------------- | ------------- | ------ |
-| `test.step("…", async () => …)`             | `with allure.step("…"):`                             | allure-pytest | A2.11  |
-| `testInfo.attach("seed", { body })`         | `allure.attach(body, name="seed")`                   | allure-pytest | A2.11  |
-| Every action and check, a step of its own   | Only the steps you name; the trace has every action  | allure-pytest | A2.11  |
-| The screenshot, on the test's report page   | `shoplab_suite/plugins/evidence.py` attaches it      | The suite     | A2.11  |
-| `scripts/summary.ts`, from `results.json`   | `scripts/summary.py`, from `report/junit.xml`        | The suite     | A2.12  |
-| `scripts/history.ts`, the branch `history`  | Allure's `history.jsonl`, on the branch `history`    | Allure Report | A2.12  |
-| `scripts/notify.ts`, `config/triage.ts`     | Not translated: the team keeps one notice, one rota  | Nobody        | A2.12  |
+| In shoplab-suite                           | In shoplab-suite-py                                 | Who does it   | Lesson |
+| ------------------------------------------ | --------------------------------------------------- | ------------- | ------ |
+| `test.step("…", async () => …)`            | `with allure.step("…"):`                            | allure-pytest | A2.11  |
+| `testInfo.attach("seed", { body })`        | `allure.attach(body, name="seed")`                  | allure-pytest | A2.11  |
+| Every action and check, a step of its own  | Only the steps you name; the trace has every action | allure-pytest | A2.11  |
+| The screenshot, on the test's report page  | `shoplab_suite/plugins/evidence.py` attaches it     | The suite     | A2.11  |
+| `scripts/summary.ts`, from `results.json`  | `scripts/summary.py`, from `report/junit.xml`       | The suite     | A2.12  |
+| `scripts/history.ts`, the branch `history` | Allure's `history.jsonl`, on the branch `history`   | Allure Report | A2.12  |
+| `scripts/notify.ts`, `config/triage.ts`    | Not translated: the team keeps one notice, one rota | Nobody        | A2.12  |
 
 ## The run's tools
 

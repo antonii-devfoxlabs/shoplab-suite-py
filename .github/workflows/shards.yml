@@ -1,0 +1,114 @@
+# The suite split over three machines by the durations in .test_durations,
+# then one summary and one report made of the three. Run by hand from the
+# Actions tab, to measure whether shards pay for this suite before the
+# main workflow uses them (lessons 2.7.3 and A2.14)
+name: Tests in shards
+
+on:
+  workflow_dispatch:
+
+# Every job's token may read the code, and nothing more (lesson 2.8.6)
+permissions:
+  contents: read
+
+jobs:
+  shard:
+    # One job for each value in the matrix: three jobs, on three machines,
+    # all at once
+    strategy:
+      # Let every shard finish when one goes red: the joined report needs
+      # all three. The default would cancel the others
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    name: Shard ${{ matrix.shard }} of 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The image of the main workflow: the same system and browsers in
+    # every shard, pinned by its digest (lesson A2.13)
+    container:
+      # The digest is long, so the \ continues it on the next line
+      image: "mcr.microsoft.com/playwright/python:v1.65.3-noble@sha256:\
+        480ed4660a817474a498c4d4f8cd58871a6d4354e57aa048d8ed53c3f2cc17f6"
+      # Chromium needs more shared memory than Docker gives by default
+      options: --ipc=host
+    steps:
+      - name: Get the suite's code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.15"
+
+      - name: Install Python and the packages
+        run: uv sync --locked
+
+      - name: Run this shard's tests
+        # The flags of the main workflow, plus this shard's group. Every
+        # shard takes the tests in the same random order, from the run's
+        # number: each one must cut the same list into three. The JUnit XML
+        # takes the shard's number, so the three files keep apart
+        run: >-
+          uv run pytest --splits 3 --group ${{ matrix.shard }}
+          --randomly-seed=${{ github.run_id }}
+          --reruns 1 --fail-on-flaky -m "not quarantine"
+          --junitxml report/junit-${{ matrix.shard }}.xml
+        env:
+          SHOPLAB_ALLOW_SIGN_UP: ${{ vars.SHOPLAB_ALLOW_SIGN_UP }}
+
+      - name: Keep this shard's results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          # A name of its own for each shard: two uploads of one name in a
+          # run fail
+          name: results-${{ matrix.shard }}
+          path: |
+            report/junit-${{ matrix.shard }}.xml
+            report/allure-results/
+          retention-days: 1
+
+  join:
+    # After every shard, also when one of them is red
+    if: ${{ !cancelled() }}
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the suite's code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.15"
+
+      - name: Get the three shards' results
+        # Into one folder: three JUnit XML files, and every shard's
+        # Allure results side by side, one file per test
+        uses: actions/download-artifact@v8
+        with:
+          path: report
+          pattern: results-*
+          merge-multiple: true
+
+      - name: Write one summary
+        run: >-
+          uv run python scripts/summary.py report/junit-*.xml
+          >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install Node.js for Allure Report
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Write one Allure report
+        run: npx --yes allure@3.34.1 generate --clean
+
+      - name: Keep the report
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-report
+          path: report/allure/
+          retention-days: 30

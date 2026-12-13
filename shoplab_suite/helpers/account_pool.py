@@ -50,9 +50,18 @@ def worker_number(worker: str) -> int:
     return int(worker.removeprefix("gw"))
 
 
-# The account of one role that belongs to one worker
-def worker_account(number: int, role: Role) -> PoolAccount:
-    return pool_account(f"worker-{number}.{role}")
+# The account of one role that belongs to one worker. Every shard numbers
+# its workers from gw0, so a sharded run puts the shard's number in the
+# name too: two machines never share an account (lessons 2.7.3 and
+# A2.14). shard is 1 for the first shard, None for a run with no shards.
+def worker_account(
+    number: int,
+    role: Role,
+    shard: int | None = None,
+) -> PoolAccount:
+    worker = f"worker-{number}"
+    owner = f"shard-{shard}.{worker}" if shard else worker
+    return pool_account(f"{owner}.{role}")
 
 
 # The shared customer's account: one for the whole run, only read
@@ -61,10 +70,13 @@ def shared_account() -> PoolAccount:
 
 
 # Every account of a pool for this many workers: the shared account
-# first, then one account of each role for each worker
-def pool_accounts(workers: int) -> list[PoolAccount]:
+# first, then one account of each role for each worker of the shard
+def pool_accounts(
+    workers: int,
+    shard: int | None = None,
+) -> list[PoolAccount]:
     accounts = [shared_account()]
     for number in range(workers):
         for role in ROLES:
-            accounts.append(worker_account(number, role))
+            accounts.append(worker_account(number, role, shard))
     return accounts

@@ -113,14 +113,15 @@ def sign_in_to(api_request: APIRequestContext, account: PoolAccount) -> None:
 def sign_in_own_customer(
     api_request: APIRequestContext,
     role: Role,
+    shard: int | None,
 ) -> PoolAccount:
     skip_without_accounts()
     if not has_account_pool:
         email = sign_up_customer(api_request)
         return PoolAccount(email, CUSTOMER_PASSWORD)
-    # The worker's number picks its accounts, as parallelIndex does in
-    # the TypeScript suite
-    account = worker_account(worker_number(worker_id), role)
+    # The worker's number and the shard pick its accounts, as
+    # parallelIndex and config.shard do in the TypeScript suite
+    account = worker_account(worker_number(worker_id), role, shard)
     sign_in_to(api_request, account)
     return account
 

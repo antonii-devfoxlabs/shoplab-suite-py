@@ -180,16 +180,17 @@ class TestWhatTheOrdersApiRefuses:
     def test_another_customer_cannot_cancel_the_order(
         self,
         api_request: APIRequestContext,
+        shard: int | None,
     ) -> None:
         # Arrange: two accounts with two roles. Ana places an order, then
         # the second customer signs in on the same request context
         orders_api = OrdersApi(api_request)
-        ana = sign_in_own_customer(api_request, "customer")
+        ana = sign_in_own_customer(api_request, "customer", shard)
         add_to_cart(api_request, 11)
         placed = orders_api.place(checkout_details())
         expect_status(placed, 201)
         order_id = read_order(placed).id
-        sign_in_own_customer(api_request, "second-customer")
+        sign_in_own_customer(api_request, "second-customer", shard)
 
         # Act
         response = orders_api.cancel(order_id)

@@ -16,73 +16,75 @@ browser in both. Every test here passes on ShopLab build 1.0.
 
 ## What is here
 
-| Path                                      | What                                                                                                      |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `README.md`                               | This file                                                                                                 |
-| `docs/runner-map.md`                      | Each job of Playwright Test, and who does it here (A1.1)                                                  |
-| `docs/layers.md`                          | The layers, the package, the fixtures, the API clients, Gherkin, a red (A2.2–6)                           |
-| `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                         |
-| `docs/flakiness.md`                       | Flaky tests: burn-in and a new order (A2.8); reruns and quarantine (A2.9)                                 |
-| `docs/speed.md`                           | Speed: durations, distribution modes, a worker group, the last failed first, testmon (A2.10)              |
-| `docs/reports.md`                         | Reports for machines and people: JUnit XML, Allure, the summary, the history (A2.11, A2.12)               |
-| `docs/pipeline.md`                        | What every run is made of: the image, uv, Python and the packages, pinned; a planned upgrade (A2.13)      |
-| `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                      |
-| `allurerc.yaml`                           | Allure Report's settings: the results, the one-file report, the history (A2.11)                           |
-| `conftest.py`                             | How every run is set up: the suite's plugins, the shop's address, English pages, deadlines                |
-| `uv.lock`                                 | The exact version of every package, written by uv                                                         |
-| `.python-version`                         | The Python the suite runs on, a whole version: 3.14.8 (A2.13)                                             |
-| `.gitignore`                              | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`, `report/`, … |
-| `.github/workflows/tests.yml`             | Runs the suite on every push and pull request, and every night (A1.18), in a pinned image (A2.13)         |
-| `.env.example`                            | The settings the suite reads, with no values: copy it to `.env`                                           |
-| `config/web.env`, `config/services.env`   | Each shop's own settings: its address, and whether it has accounts (A2.5)                                 |
-| `tests/conftest.py`                       | Fixtures for every test: API requests, a new customer, the shared customer's sign-in                      |
-| `tests/ui/conftest.py`                    | Fixtures for the page tests: the catalogue, the product page, the header, a customer on the page          |
-| `tests/ui/test_cart.py`                   | The cart badge, its lines, and a cart that cannot load                                                    |
-| `tests/ui/test_header.py`                 | Catalogue in the header leads from the cart to it                                                         |
-| `tests/ui/test_catalogue.py`              | The catalogue: search, categories and the Stationery order, pages, cards, a failing shop                  |
-| `tests/ui/test_product_page.py`           | The product page: badge, cart line, new tab                                                               |
-| `tests/ui/test_cart_quantity.py`          | The cart quantity: a new quantity, a new line total                                                       |
-| `tests/ui/test_account.py`                | Signed-in pages: the account and the orders, as the shared customer, on one worker (A2.10)                |
-| `tests/ui/test_checkout.py`               | The checkout form, per new customer: an order, each empty field (soft)                                    |
-| `tests/ui/test_sign_up.py`                | A new customer signs up through the form                                                                  |
-| `tests/test_code_rules.py`                | Read the suite's code: no fixed sleep, no pause, no silencing comment, the layers, the CI image (A2.13)   |
-| `tests/test_summary.py`                   | The summary's verdicts: a test that passed only on its rerun is flaky (A2.12)                             |
-| `tests/api/test_catalogue.py`             | The products API: search, each name a subtest, name order, with no browser                                |
-| `tests/api/test_catalogue_pages.py`       | The products API's pages: five products a page, the page picked by a seed                                 |
-| `tests/api/test_sorting.py`               | The products API: a sort by name keeps the same Stationery products (A2.8)                                |
-| `tests/api/test_cart.py`                  | The cart API: add, change, remove; out of stock; its shape                                                |
-| `tests/api/test_orders.py`                | The orders API, and the phone rule at checkout, on the worker's own customer                              |
-| `tests/api/test_cart_files.py`            | The services' files: a shopping list uploaded, a quote downloaded to a temporary folder (A2.7)            |
-| `test-data/`                              | Files the tests upload, kept byte for byte as a program saved them (A2.7)                                 |
-| `.gitattributes`                          | Keeps `test-data/` byte for byte: Git never changes its line ends (A2.7)                                  |
-| `tests/**/__init__.py`                    | Empty: two test files in two folders may share a name                                                     |
-| `shoplab_suite/`                          | The framework: every layer under the tests, one package (A2.2)                                            |
-| `shoplab_suite/__init__.py`               | Runs first: has pytest explain the failed asserts of the helpers                                          |
-| `shoplab_suite/settings.py`               | Every setting, read once from its layers and checked: `settings` (A2.5)                                   |
-| `shoplab_suite/show_settings.py`          | Prints the settings a run would use: `uv run python -m shoplab_suite.show_settings` (A2.5)                |
-| `shoplab_suite/api/shop_model.py`         | The models' bases: `ShopModel` for what the shop sends, `ShopRequest` for what the suite sends (A2.4)     |
-| `shoplab_suite/api/cart_api.py`           | The cart API's client, `CartApi`, its models and `read_cart` (A2.4)                                       |
-| `shoplab_suite/api/orders_api.py`         | The orders API's client, `OrdersApi`; `OrderRequest`, `Order` and their readers (A2.4)                    |
-| `shoplab_suite/api/products_api.py`       | The products API's client, `ProductsApi`, and `read_product_list` (A2.4)                                  |
-| `shoplab_suite/api/accounts_api.py`       | The accounts API's client, `AccountsApi`: sign up, sign in, sign out; `SignUpDetails` (A2.4)              |
-| `shoplab_suite/api/api_error.py`          | The body of every error of the shop's API, `ApiError`, and `read_error` (A2.4)                            |
-| `shoplab_suite/api/expect_status.py`      | The status check, `expect_status`: path, statuses, the shop's reason (A2.6)                               |
-| `shoplab_suite/helpers/cart.py`           | A shared step: put a product in the cart through the API                                                  |
-| `shoplab_suite/helpers/catalogue.py`      | Each category a worker has read, kept as a tuple: no test can sort, add or remove (A2.8)                  |
-| `shoplab_suite/helpers/account_pool.py`   | The account pool: each worker's accounts by its number, from its worker id (A2.7)                         |
-| `shoplab_suite/helpers/seed_pool.py`      | Signs up the pool's missing accounts, through the API (A2.7)                                              |
-| `shoplab_suite/helpers/pdf_text.py`       | The text of a PDF file, with pypdf (A2.7)                                                                 |
-| `shoplab_suite/helpers/customers.py`      | The `Customer` type; the worker's own customer or a new one; clean an account; a login file per worker    |
-| `shoplab_suite/pages/catalogue_page.py`   | A page object: the catalogue's parts, and what a shopper does there                                       |
-| `shoplab_suite/pages/product_page.py`     | A page object: the product page's parts and its Add to Cart                                               |
-| `shoplab_suite/components/site_header.py` | A component object: the header on every page, with the cart badge                                         |
-| `shoplab_suite/components/cart_table.py`  | A component object: the cart's table, one row per product                                                 |
-| `shoplab_suite/plugins/seed.py`           | The suite's own plugin: `--shoplab-seed`, a line in the header, the `random` fixture, a red's seed (A2.1) |
-| `shoplab_suite/plugins/quarantine.py`     | `--quarantine-check`: every quarantined test names its owner, its issue and a date (A2.9)                 |
-| `shoplab_suite/plugins/flaky.py`          | Names each test that passed only on its rerun; `--fail-on-flaky` with workers too (A2.9)                  |
-| `shoplab_suite/plugins/evidence.py`       | A failed page test's report shows the page as it was when it failed (A2.11)                               |
-| `scripts/summary.py`                      | The run's Summary page on GitHub, read from the JUnit XML (A2.12)                                         |
-| `shoplab_suite/*/__init__.py`             | Empty: make `pages`, `components`, `api`, `helpers` and `plugins` packages inside it                      |
+| Path                                      | What                                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `README.md`                               | This file                                                                                                    |
+| `docs/runner-map.md`                      | Each job of Playwright Test, and who does it here (A1.1)                                                     |
+| `docs/layers.md`                          | The layers, the package, the fixtures, the API clients, Gherkin, a red (A2.2–6)                              |
+| `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                            |
+| `docs/flakiness.md`                       | Flaky tests: burn-in and a new order (A2.8); reruns and quarantine (A2.9)                                    |
+| `docs/speed.md`                           | Speed: durations, distribution modes, a worker group, the last failed first, testmon (A2.10), shards (A2.14) |
+| `docs/reports.md`                         | Reports for machines and people: JUnit XML, Allure, the summary, the history (A2.11, A2.12)                  |
+| `docs/pipeline.md`                        | What every run is made of: the image, uv, Python and the packages, pinned; a planned upgrade (A2.13)         |
+| `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                         |
+| `allurerc.yaml`                           | Allure Report's settings: the results, the one-file report, the history (A2.11)                              |
+| `conftest.py`                             | How every run is set up: the suite's plugins, the shop's address, English pages, deadlines                   |
+| `uv.lock`                                 | The exact version of every package, written by uv                                                            |
+| `.python-version`                         | The Python the suite runs on, a whole version: 3.14.8 (A2.13)                                                |
+| `.gitignore`                              | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`, `report/`, …    |
+| `.github/workflows/tests.yml`             | Runs the suite on every push and pull request, and every night (A1.18), in a pinned image (A2.13)            |
+| `.github/workflows/shards.yml`            | Run by hand: the suite over three machines, then one summary and one report (A2.14)                          |
+| `.test_durations`                         | How long each test took, stored by `--store-durations`: the shards split by it (A2.14)                       |
+| `.env.example`                            | The settings the suite reads, with no values: copy it to `.env`                                              |
+| `config/web.env`, `config/services.env`   | Each shop's own settings: its address, and whether it has accounts (A2.5)                                    |
+| `tests/conftest.py`                       | Fixtures for every test: API requests, a new customer, the shared customer's sign-in                         |
+| `tests/ui/conftest.py`                    | Fixtures for the page tests: the catalogue, the product page, the header, a customer on the page             |
+| `tests/ui/test_cart.py`                   | The cart badge, its lines, and a cart that cannot load                                                       |
+| `tests/ui/test_header.py`                 | Catalogue in the header leads from the cart to it                                                            |
+| `tests/ui/test_catalogue.py`              | The catalogue: search, categories and the Stationery order, pages, cards, a failing shop                     |
+| `tests/ui/test_product_page.py`           | The product page: badge, cart line, new tab                                                                  |
+| `tests/ui/test_cart_quantity.py`          | The cart quantity: a new quantity, a new line total                                                          |
+| `tests/ui/test_account.py`                | Signed-in pages: the account and the orders, as the shared customer, on one worker (A2.10)                   |
+| `tests/ui/test_checkout.py`               | The checkout form, per new customer: an order, each empty field (soft)                                       |
+| `tests/ui/test_sign_up.py`                | A new customer signs up through the form                                                                     |
+| `tests/test_code_rules.py`                | Read the suite's code: no fixed sleep, no pause, no silencing comment, the layers, the CI image (A2.13)      |
+| `tests/test_summary.py`                   | The summary's verdicts: a test that passed only on its rerun is flaky (A2.12)                                |
+| `tests/api/test_catalogue.py`             | The products API: search, each name a subtest, name order, with no browser                                   |
+| `tests/api/test_catalogue_pages.py`       | The products API's pages: five products a page, the page picked by a seed                                    |
+| `tests/api/test_sorting.py`               | The products API: a sort by name keeps the same Stationery products (A2.8)                                   |
+| `tests/api/test_cart.py`                  | The cart API: add, change, remove; out of stock; its shape                                                   |
+| `tests/api/test_orders.py`                | The orders API, and the phone rule at checkout, on the worker's own customer                                 |
+| `tests/api/test_cart_files.py`            | The services' files: a shopping list uploaded, a quote downloaded to a temporary folder (A2.7)               |
+| `test-data/`                              | Files the tests upload, kept byte for byte as a program saved them (A2.7)                                    |
+| `.gitattributes`                          | Keeps `test-data/` byte for byte: Git never changes its line ends (A2.7)                                     |
+| `tests/**/__init__.py`                    | Empty: two test files in two folders may share a name                                                        |
+| `shoplab_suite/`                          | The framework: every layer under the tests, one package (A2.2)                                               |
+| `shoplab_suite/__init__.py`               | Runs first: has pytest explain the failed asserts of the helpers                                             |
+| `shoplab_suite/settings.py`               | Every setting, read once from its layers and checked: `settings` (A2.5)                                      |
+| `shoplab_suite/show_settings.py`          | Prints the settings a run would use: `uv run python -m shoplab_suite.show_settings` (A2.5)                   |
+| `shoplab_suite/api/shop_model.py`         | The models' bases: `ShopModel` for what the shop sends, `ShopRequest` for what the suite sends (A2.4)        |
+| `shoplab_suite/api/cart_api.py`           | The cart API's client, `CartApi`, its models and `read_cart` (A2.4)                                          |
+| `shoplab_suite/api/orders_api.py`         | The orders API's client, `OrdersApi`; `OrderRequest`, `Order` and their readers (A2.4)                       |
+| `shoplab_suite/api/products_api.py`       | The products API's client, `ProductsApi`, and `read_product_list` (A2.4)                                     |
+| `shoplab_suite/api/accounts_api.py`       | The accounts API's client, `AccountsApi`: sign up, sign in, sign out; `SignUpDetails` (A2.4)                 |
+| `shoplab_suite/api/api_error.py`          | The body of every error of the shop's API, `ApiError`, and `read_error` (A2.4)                               |
+| `shoplab_suite/api/expect_status.py`      | The status check, `expect_status`: path, statuses, the shop's reason (A2.6)                                  |
+| `shoplab_suite/helpers/cart.py`           | A shared step: put a product in the cart through the API                                                     |
+| `shoplab_suite/helpers/catalogue.py`      | Each category a worker has read, kept as a tuple: no test can sort, add or remove (A2.8)                     |
+| `shoplab_suite/helpers/account_pool.py`   | The account pool: each worker's accounts by its number, from its worker id (A2.7), and its shard (A2.14)     |
+| `shoplab_suite/helpers/seed_pool.py`      | Signs up the pool's missing accounts, through the API (A2.7)                                                 |
+| `shoplab_suite/helpers/pdf_text.py`       | The text of a PDF file, with pypdf (A2.7)                                                                    |
+| `shoplab_suite/helpers/customers.py`      | The `Customer` type; the worker's own customer or a new one; clean an account; a login file per worker       |
+| `shoplab_suite/pages/catalogue_page.py`   | A page object: the catalogue's parts, and what a shopper does there                                          |
+| `shoplab_suite/pages/product_page.py`     | A page object: the product page's parts and its Add to Cart                                                  |
+| `shoplab_suite/components/site_header.py` | A component object: the header on every page, with the cart badge                                            |
+| `shoplab_suite/components/cart_table.py`  | A component object: the cart's table, one row per product                                                    |
+| `shoplab_suite/plugins/seed.py`           | The suite's own plugin: `--shoplab-seed`, a line in the header, the `random` fixture, a red's seed (A2.1)    |
+| `shoplab_suite/plugins/quarantine.py`     | `--quarantine-check`: every quarantined test names its owner, its issue and a date (A2.9)                    |
+| `shoplab_suite/plugins/flaky.py`          | Names each test that passed only on its rerun; `--fail-on-flaky` with workers too (A2.9)                     |
+| `shoplab_suite/plugins/evidence.py`       | A failed page test's report shows the page as it was when it failed (A2.11)                                  |
+| `scripts/summary.py`                      | The run's Summary page on GitHub, read from the JUnit XML (A2.12), of every shard (A2.14)                    |
+| `shoplab_suite/*/__init__.py`             | Empty: make `pages`, `components`, `api`, `helpers` and `plugins` packages inside it                         |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
 Level 1 Suite in Python". Lesson A1.1 starts it with the map in
@@ -189,6 +191,20 @@ Lesson A2.12 writes the reports in the pipeline. `scripts/summary.py`
 turns the JUnit XML into the run's Summary page, and each Allure report
 reads the history of `main`, kept on the branch `history`.
 
+Lesson A2.13 gives every run the same tools. The pipeline runs in
+Microsoft's image for the locked Playwright, pinned by its digest; uv
+has a version of its own, and `.python-version` names a whole Python.
+`tests/test_code_rules.py` goes red when `uv.lock` and the image name
+two Playwright versions. `docs/pipeline.md` holds every pin and the
+way to upgrade them.
+
+Lesson A2.14 splits the suite over machines. pytest-split hands each
+shard a third of the time stored in `.test_durations`, all shards cut
+one list by one seed, and each shard's accounts carry its number.
+`.github/workflows/shards.yml` runs three shards by hand, then joins
+their results into one summary and one Allure report. `docs/speed.md`
+holds the numbers, and why every push still runs on one machine.
+
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -230,6 +246,11 @@ To see where the time goes, add `--durations=5`: the five slowest
 phases of the run. While you work on a change,
 `uv run pytest --testmon` runs only the tests that ran the lines you
 changed; run every test before you push (`docs/speed.md`).
+
+To run one shard of three, as one machine of `shards.yml` does, add
+`--splits 3 --group 1` and one seed for every shard, for example
+`--randomly-seed=7`. After you add tests, `--store-durations` writes
+`.test_durations` again (`docs/speed.md`).
 
 A failed test leaves a screenshot of its last page and a trace in
 `test-results/`, in a folder named after the test. Every run empties
@@ -295,6 +316,7 @@ run would use, after every layer.
 | `a2-l11`   | Lesson A2.11: JUnit XML, Allure, steps and attachments |
 | `a2-l12`   | Lesson A2.12: the summary and the history on GitHub    |
 | `a2-l13`   | Lesson A2.13: a pinned image, uv and Python            |
+| `a2-l14`   | Lesson A2.14: shards by duration, one joined report    |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only

@@ -8,7 +8,9 @@ from xml.etree import ElementTree
 #
 #   uv run python scripts/summary.py report/junit.xml
 #
-# The pipeline adds what it prints to the file $GITHUB_STEP_SUMMARY.
+# A run split into shards has one file per shard: name them all, and
+# the summary tells them as one run (lesson A2.14). The pipeline adds
+# what it prints to the file $GITHUB_STEP_SUMMARY.
 
 VERDICTS = ("passed", "failed", "flaky", "skipped")
 
@@ -42,16 +44,27 @@ def verdicts(run: ElementTree.Element) -> dict[str, tuple[str, str]]:
     return results
 
 
-def summary(junit: Path) -> str:
-    run = ElementTree.parse(junit).getroot()
+# The seconds one file's run took: pytest writes them on its <testsuite>
+def seconds_of(run: ElementTree.Element) -> float:
+    return sum(
+        float(suite.get("time", "0")) for suite in run.iter("testsuite")
+    )
+
+
+def summary(junits: list[Path]) -> str:
+    shards = [ElementTree.parse(junit).getroot() for junit in junits]
+    # One run made of every shard's file. A test runs in one shard only,
+    # so all of its <testcase> elements are in one file
+    run = ElementTree.Element("testsuites")
+    for shard in shards:
+        run.extend(shard.iter("testsuite"))
     results = verdicts(run)
     counts = [
         sum(1 for kept, _ in results.values() if kept == verdict)
         for verdict in VERDICTS
     ]
-    seconds = sum(
-        float(suite.get("time", "0")) for suite in run.iter("testsuite")
-    )
+    # The shards run at once, so the run takes as long as the slowest one
+    seconds = max(seconds_of(shard) for shard in shards)
     colour = "red" if counts[1] + counts[2] else "green"
     lines = [f"## The tests are {colour}", ""]
     lines.append("| Passed | Failed | Flaky | Skipped | Seconds |")
@@ -71,4 +84,4 @@ def summary(junit: Path) -> str:
 
 
 if __name__ == "__main__":
-    print(summary(Path(sys.argv[1])))
+    print(summary([Path(name) for name in sys.argv[1:]]))

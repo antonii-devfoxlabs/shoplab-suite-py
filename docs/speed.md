@@ -125,3 +125,65 @@ So testmon is for your own computer, while you work. No selection runs
 alone (lesson 2.7.7): run every test before you push, and the pipeline
 runs every test on every pull request, as before. The pipeline's
 burn-in still takes the changed test files.
+
+## Shards: pytest-split
+
+The TypeScript suite splits a run into three shards with
+`--shard=1/3`, by count: each machine gets a third of the tests
+(lesson 2.7.3). pytest has no shards of its own. pytest-split adds
+them, and splits by time instead, from the durations stored in
+`.test_durations`.
+
+```bash
+uv run pytest --splits 3 --group 1 --randomly-seed=7
+uv run pytest --store-durations
+```
+
+The first command runs the first of three shards. The second runs
+every test and writes how long each one took into `.test_durations`.
+The file goes into Git, so every machine splits by the same numbers.
+
+- Every shard must cut the same list. pytest-randomly shuffles the
+  tests before pytest-split cuts them, so all shards of one run get
+  one seed: `--randomly-seed=${{ github.run_id }}` in
+  `.github/workflows/shards.yml`. With a seed of its own, each shard
+  cut its own list: in our runs 3 shards ran 65 tests where the suite
+  has 63, and only 45 of them were different tests.
+- `--splitting-algorithm least_duration` in `pyproject.toml` sorts the
+  tests by name before it hands them out, the longest first, each to
+  the shard with the least time so far. It gave shards of 20, 21 and
+  22 tests, about 33.4 s each by the stored durations.
+- A test missing from `.test_durations` counts as the average of the
+  others. Store the durations again when you add tests, or when the
+  shards drift apart in time; the run still runs every test.
+- Each shard's workers are numbered from `gw0` again, so a shard puts
+  its number into the names of its pool's accounts:
+  `shard-2.worker-0.customer`. Without it, two machines sign in to
+  one customer at the same time (`shoplab_suite/helpers/account_pool.py`).
+- Each shard writes its own JUnit XML. `scripts/summary.py` takes them
+  all and tells them as one run; its time is the slowest shard's. The
+  join job of `shards.yml` builds one Allure report from every shard's
+  results.
+
+Three runs of each, seed 7, every shard on its own on this computer,
+the time pytest prints at the end:
+
+| Split                | Shard 1     | Shard 2     | Shard 3     |
+| -------------------- | ----------- | ----------- | ----------- |
+| By count, as TS does | 7.98–8.24 s | 7.90–8.36 s | 1.11–1.16 s |
+| By the durations     | 6.14–6.79 s | 5.03–5.91 s | 4.75–5.30 s |
+
+The whole suite, in one run with no shards, took 8.98–12.71 s.
+
+By count, the third shard got the API tests and no browser at all, so
+it finished in a second and waited for nobody. A sharded run ends when
+its slowest shard ends: about 8 s by count, about 6 to 7 s by the durations.
+On one computer the shards share its 12 cores, so they show only the
+split. The gain comes when each shard has a machine of its own.
+
+`shards.yml` runs only when you start it by hand: the Actions tab,
+Tests in shards, Run workflow. The pipeline of every push stays on one
+machine. Getting ready costs each machine about 32 s (lesson A2.13),
+about as long as the pipeline's tests take on one machine today, so
+three machines would cost three times the machine time and save a few
+seconds.
