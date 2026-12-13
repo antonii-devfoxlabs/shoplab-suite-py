@@ -148,3 +148,20 @@ each row into this suite.
 | `npm run check`                               | The four commands of the README, in one step                | Ruff, mypy, pytest | A1.18  |
 | `skipSignUpOnCiUnlessAllowed()`               | `skip_sign_up_on_ci_unless_allowed()`, `pytest.skip`        | pytest             | A1.18  |
 | The artifact `playwright-report`              | The artifact `pytest-report`: `report/` and `test-results/` | GitHub             | A1.18  |
+
+## Extending the runner
+
+Playwright Test is extended with fixtures, reporters and its config. pytest
+is extended with hooks: functions with fixed names that pytest calls at
+fixed moments of a run, in `conftest.py` or in a plugin module.
+
+| In shoplab-suite                           | In shoplab-suite-py                                          | Who does it      | Lesson |
+| ------------------------------------------ | ------------------------------------------------------------ | ---------------- | ------ |
+| Your fixtures, built with `test.extend`    | Fixtures in a plugin module, `plugins/seed.py`               | pytest           | A2.1   |
+| `fixtures/random.ts`, the `random` fixture | The `random` fixture in `plugins/seed.py`                    | You, with pytest | A2.1   |
+| `helpers/random.ts`, a seeded generator    | `random.Random(seed)`                                        | Python, `random` | A2.1   |
+| `SHOPLAB_SEED=…` before the command        | `--shoplab-seed=…`, added by `pytest_addoption`              | pytest           | A2.1   |
+| `testInfo.attach("seed", …)`               | A section of a red's report: `pytest_runtest_makereport`     | pytest           | A2.1   |
+| `npm run settings`, the settings of a run  | `pytest_report_header`: a line at the top of the run         | pytest           | A2.1   |
+| A reporter's `onTestEnd`, `onEnd` (2.7.1)  | Hooks: `pytest_runtest_logreport`, `pytest_terminal_summary` | pytest           | A2.1   |
+| An installed reporter, a package           | A package with a `pytest11` entry point, named in `plugins:` | pytest           | A2.1   |

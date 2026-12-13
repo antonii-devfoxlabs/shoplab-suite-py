@@ -12,6 +12,10 @@ from playwright.sync_api import (
 
 from helpers.customers import CUSTOMER_FILE, sign_up_customer
 
+# Plugins of the suite's own, loaded before any test is collected:
+# random numbers from a seed (lesson A2.1)
+pytest_plugins = ["plugins.seed"]
+
 # Read the settings in .env, if there is one. A setting typed in the
 # terminal wins over the same one in the file.
 load_dotenv(".env")

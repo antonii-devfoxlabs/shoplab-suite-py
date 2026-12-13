@@ -1,54 +1,57 @@
 # ShopLab suite in Python
 
-The test suite of **Automation QA from Zero**, Level 1, built again in
-Python: Bonus A, "The Same Suite in Python", of the devfoxlabs course. It
+The test suite of **Automation QA from Zero**, Levels 1 and 2, built again
+in Python: Bonus A, "The Same Suite in Python", of the devfoxlabs course. It
 tests ShopLab, a small practice shop with a web interface and a REST
 API, build 1.0: <https://shoplab-beige.vercel.app>.
 
 It holds the same tests as the TypeScript suite,
 [shoplab-suite](https://github.com/antonii-devfoxlabs/shoplab-suite) at
-its tag `m10`: the same ShopLab pages and flows, the same data, and
-files with the same jobs. So you can read the two line by line. The
+its tag `m10`, and from Part 2 on its tag `l2-m10`: the same ShopLab
+pages and flows, the same data, and files with the same jobs. So you
+can read the two line by line. The
 TypeScript suite runs on Playwright Test; this one runs on pytest, with
 the pytest-playwright plugin, and Playwright for Python drives the
 browser in both. Every test here passes on ShopLab build 1.0.
 
 ## What is here
 
-| Path                                          | What                                                                                                        |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `README.md`                                   | This file                                                                                                   |
-| `docs/runner-map.md`                          | Each job of Playwright Test, and who does it here (A1.1)                                                    |
-| `docs/level-1-checklist.md`                   | The whole suite against Level 1's promise (A1.18)                                                           |
-| `pyproject.toml`                              | The project: its packages, and the settings of pytest, Ruff and mypy                                        |
-| `conftest.py`                                 | For every test: settings from `.env`, English pages, deadlines, API requests, the shared customer's sign-in |
-| `uv.lock`                                     | The exact version of every package, written by uv                                                           |
-| `.python-version`                             | The Python the suite runs on: 3.14                                                                          |
-| `.gitignore`                                  | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`, `report/`      |
-| `.github/workflows/tests.yml`                 | Runs the suite on GitHub on every push and pull request, and every night (A1.18)                            |
-| `.env.example`                                | The settings the suite reads, with no values: copy it to `.env`                                             |
-| `tests/ui/test_cart.py`                       | The cart badge, its lines, and a cart that cannot load                                                      |
-| `tests/ui/test_header.py`                     | Catalogue in the header leads from the cart to it                                                           |
-| `tests/ui/test_catalogue.py`                  | The catalogue: search, categories, pages, cards, a failing shop                                             |
-| `tests/ui/test_product_page.py`               | The product page: badge, cart line, new tab                                                                 |
-| `tests/ui/test_cart_quantity.py`              | The cart quantity: a new quantity, a new line total                                                         |
-| `tests/ui/conftest.py`                        | Fixtures for the page tests: the catalogue, the product page, the header                                    |
-| `tests/ui/test_account.py`                    | Signed-in pages: the account and the orders, as the shared customer                                         |
-| `tests/ui/test_checkout.py`                   | The checkout form, per new customer: an order, each empty field                                             |
-| `tests/ui/test_sign_up.py`                    | A new customer signs up through the form                                                                    |
-| `tests/test_code_rules.py`                    | Read the suite's code: no fixed sleep, no pause, no comment that silences a check                           |
-| `tests/api/test_catalogue.py`                 | The products API: search, with no browser                                                                   |
-| `tests/api/test_cart.py`                      | The cart API: add, change, remove; out of stock; its shape                                                  |
-| `tests/api/test_orders.py`                    | The orders API, and the phone rule at checkout, per new customer                                            |
-| `helpers/cart.py`                             | A shared step: put a product in the cart through the API                                                    |
-| `helpers/customers.py`                        | New invented customers, unique emails; cancel orders; a login file per worker                               |
-| `pages/catalogue_page.py`                     | A page object: the catalogue's parts, and what a shopper does there                                         |
-| `pages/product_page.py`                       | A page object: the product page's parts and its Add to Cart                                                 |
-| `components/site_header.py`                   | A component object: the header on every page, with the cart badge                                           |
-| `components/cart_table.py`                    | A component object: the cart's table, one row per product                                                   |
-| `tests/**/__init__.py`                        | Empty: two test files in two folders may share a name                                                       |
-| `pages/__init__.py`, `components/__init__.py` | Empty: make `pages` and `components` packages the tests import from                                         |
-| `helpers/__init__.py`                         | Makes `helpers` a package, and has pytest explain its failed asserts                                        |
+| Path                                                                 | What                                                                                                                             |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md`                                                          | This file                                                                                                                        |
+| `docs/runner-map.md`                                                 | Each job of Playwright Test, and who does it here (A1.1)                                                                         |
+| `docs/level-1-checklist.md`                                          | The whole suite against Level 1's promise (A1.18)                                                                                |
+| `pyproject.toml`                                                     | The project: its packages, and the settings of pytest, Ruff and mypy                                                             |
+| `conftest.py`                                                        | For every test: the suite's plugins, settings from `.env`, English pages, deadlines, API requests, the shared customer's sign-in |
+| `uv.lock`                                                            | The exact version of every package, written by uv                                                                                |
+| `.python-version`                                                    | The Python the suite runs on: 3.14                                                                                               |
+| `.gitignore`                                                         | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`, `report/`                           |
+| `.github/workflows/tests.yml`                                        | Runs the suite on GitHub on every push and pull request, and every night (A1.18)                                                 |
+| `.env.example`                                                       | The settings the suite reads, with no values: copy it to `.env`                                                                  |
+| `tests/ui/test_cart.py`                                              | The cart badge, its lines, and a cart that cannot load                                                                           |
+| `tests/ui/test_header.py`                                            | Catalogue in the header leads from the cart to it                                                                                |
+| `tests/ui/test_catalogue.py`                                         | The catalogue: search, categories, pages, cards, a failing shop                                                                  |
+| `tests/ui/test_product_page.py`                                      | The product page: badge, cart line, new tab                                                                                      |
+| `tests/ui/test_cart_quantity.py`                                     | The cart quantity: a new quantity, a new line total                                                                              |
+| `tests/ui/conftest.py`                                               | Fixtures for the page tests: the catalogue, the product page, the header                                                         |
+| `tests/ui/test_account.py`                                           | Signed-in pages: the account and the orders, as the shared customer                                                              |
+| `tests/ui/test_checkout.py`                                          | The checkout form, per new customer: an order, each empty field                                                                  |
+| `tests/ui/test_sign_up.py`                                           | A new customer signs up through the form                                                                                         |
+| `tests/test_code_rules.py`                                           | Read the suite's code: no fixed sleep, no pause, no comment that silences a check                                                |
+| `tests/api/test_catalogue.py`                                        | The products API: search, with no browser                                                                                        |
+| `tests/api/test_catalogue_pages.py`                                  | The products API's pages: five products a page, the page picked by a seed                                                        |
+| `tests/api/test_cart.py`                                             | The cart API: add, change, remove; out of stock; its shape                                                                       |
+| `tests/api/test_orders.py`                                           | The orders API, and the phone rule at checkout, per new customer                                                                 |
+| `helpers/cart.py`                                                    | A shared step: put a product in the cart through the API                                                                         |
+| `helpers/customers.py`                                               | New invented customers, unique emails; cancel orders; a login file per worker                                                    |
+| `pages/catalogue_page.py`                                            | A page object: the catalogue's parts, and what a shopper does there                                                              |
+| `pages/product_page.py`                                              | A page object: the product page's parts and its Add to Cart                                                                      |
+| `components/site_header.py`                                          | A component object: the header on every page, with the cart badge                                                                |
+| `components/cart_table.py`                                           | A component object: the cart's table, one row per product                                                                        |
+| `plugins/seed.py`                                                    | The suite's own plugin: `--shoplab-seed`, a line in the header, the `random` fixture, a red's seed (A2.1)                        |
+| `tests/**/__init__.py`                                               | Empty: two test files in two folders may share a name                                                                            |
+| `pages/__init__.py`, `components/__init__.py`, `plugins/__init__.py` | Empty: make `pages`, `components` and `plugins` packages the suite imports from                                                  |
+| `helpers/__init__.py`                                                | Makes `helpers` a package, and has pytest explain its failed asserts                                                             |
 
 The suite grows lesson by lesson through Part 1 of the bonus, "The
 Level 1 Suite in Python". Lesson A1.1 starts it with the map in
@@ -91,6 +94,13 @@ four checks. It keeps an HTML report and the evidence of every run, and
 skips the tests that sign up a customer there. It also adds
 `docs/level-1-checklist.md`, the level's checklist with pytest's
 evidence, and Part 1 ends.
+
+Part 2 of the bonus, "The Level 2 Framework in Python", grows the suite
+into the framework of the TypeScript suite at its tag `l2-m10`. Lesson
+A2.1 adds the suite's first plugin of its own, `plugins/seed.py`: an
+option, `--shoplab-seed`, a line in the header of every run, the
+`random` fixture, and the seed of a red in its report. It translates
+the catalogue's pages test, whose page comes from that fixture.
 
 ## Run it
 
@@ -145,6 +155,12 @@ variable `SHOPLAB_ALLOW_SIGN_UP` is `yes`.
 Once in a while, and before you call the suite done, read the whole
 suite against `docs/level-1-checklist.md` (lesson A1.18).
 
+A test that takes the `random` fixture gets a new seed on every run.
+When it fails, its report ends with a section, `shoplab-seed`, that
+names the seed. Give it back to make the same numbers again, for
+example `uv run pytest tests/api/test_catalogue_pages.py
+--shoplab-seed=222941531`. `uv run pytest --help` lists the option.
+
 The suite tests build 1.0 on the web. To test another copy of the
 shop, or to sign in to an account that already exists, copy
 `.env.example` to `.env` and fill in what you need.
@@ -155,6 +171,8 @@ shop, or to sign in to an account that already exists, copy
 | ---------- | ------------------------------------------------------ |
 | `a1-start` | The start of Bonus A: this README and the map, no code |
 | `a1`       | The end of Part 1, The Level 1 Suite in Python         |
+| `a2-l1`    | Lesson A2.1: the suite's own plugin, `plugins/seed.py` |
+| `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only
 
