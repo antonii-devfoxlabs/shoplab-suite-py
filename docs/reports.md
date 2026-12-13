@@ -1,14 +1,15 @@
 # Reports
 
 What a run tells people and machines, as the TypeScript suite's
-`docs/pipeline.md`, "The report", does there (lesson A2.11).
+`docs/pipeline.md`, "The report", does there (lessons 2.8.4, A2.11
+and A2.12).
 
 ## Two readers
 
 - **Machines** read JUnit XML, `report/junit.xml`, which pytest writes
   itself (`--junitxml` in `addopts`). It is an old, plain format: one
   `<testcase>` per test, with a `<failure>` or a `<skipped>` inside.
-  Most CI servers read it.
+  Most CI servers read it, and so does `scripts/summary.py`.
 - **People** read the Allure report. allure-pytest writes what each
   test did to `report/allure-results/`, steps and attachments
   included, and Allure Report turns that folder into one HTML file,
@@ -48,7 +49,16 @@ runs, up to 30.
 
 ## In the pipeline
 
-The test job keeps `report/` and `test-results/` as the artifact
-`pytest-report`. To see a run's report, unzip it into the suite's
-folder, so that its `report/` takes the place of yours, and run the
-same `npx --yes allure@3.34.1 generate --clean`.
+Lesson A2.12. The test job writes the run's Summary page with `scripts/summary.py`,
+then the Allure report, with `main`'s history from the branch
+`history`, and keeps the report and `test-results/` as the artifact
+`allure-report`. After a push and every night, the job `history` adds
+that run's line to the branch `history`. It is the only job whose
+token can write, and it installs nothing.
+
+## Not translated
+
+The TypeScript suite's notice (`scripts/notify.ts`) and its rota
+(`config/triage.ts`, lesson 2.8.5) belong to the team, not to the
+runner. The team keeps one of each. The person on duty reads this
+suite's summary and history the same way.
