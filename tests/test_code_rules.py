@@ -1,6 +1,7 @@
 import ast
 import re
 import tokenize
+import tomllib
 from pathlib import Path
 
 # Three rules of the TypeScript suite's .oxlintrc.json that neither Ruff
@@ -22,6 +23,8 @@ ABOVE_THE_PAGE_OBJECTS = ["conftest", "tests", "shoplab_suite.helpers"]
 # The API clients sit on the same layer (lesson A2.4): each knows its
 # part of the shop's API, so the same rule holds for them
 API_CLIENT_FOLDERS = ["shoplab_suite/api"]
+# The version in the name of Microsoft's Playwright image for Python
+CI_IMAGE = re.compile(r"mcr\.microsoft\.com/playwright/python:v([0-9.]+)")
 
 
 def code_files() -> list[Path]:
@@ -121,3 +124,35 @@ def test_page_objects_import_nothing_from_above() -> None:
 
 def test_api_clients_import_nothing_from_above() -> None:
     assert imports_from_above(API_CLIENT_FOLDERS) == []
+
+
+# The Playwright version uv.lock installs
+def locked_playwright() -> str:
+    lock = tomllib.loads((SUITE_FOLDER / "uv.lock").read_text("utf-8"))
+    for package in lock["package"]:
+        if package["name"] == "playwright":
+            return str(package["version"])
+    raise AssertionError("uv.lock installs no Playwright")
+
+
+# Every CI image whose browsers were made for another Playwright version
+# than the one uv.lock installs, with the workflow that names it
+def images_of_another_version() -> list[str]:
+    locked = locked_playwright()
+    found = []
+    workflows = sorted((SUITE_FOLDER / ".github/workflows").glob("*.yml"))
+    for path in workflows:
+        lines = path.read_text("utf-8").splitlines()
+        for number, line in enumerate(lines, start=1):
+            for version in CI_IMAGE.findall(line):
+                if version != locked:
+                    found.append(f"{place(path, number)} v{version}")
+    return found
+
+
+# A Playwright version finds only the browsers made for it. The CI image
+# holds the browsers of one version, so an upgrade moves uv.lock and every
+# image in one pull request (lessons 2.8.2 and A2.13). This test is red
+# on your computer before the pipeline is
+def test_every_ci_image_holds_the_locked_playwright() -> None:
+    assert images_of_another_version() == []

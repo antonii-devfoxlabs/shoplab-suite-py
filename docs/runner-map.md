@@ -146,7 +146,7 @@ each row into this suite.
 | --------------------------------------------- | ----------------------------------------------------------- | ------------------ | ------ |
 | `actions/setup-node@v7`, `.nvmrc`             | `astral-sh/setup-uv@v10.4.2`; uv reads `.python-version`    | uv                 | A1.18  |
 | `npm ci`                                      | `uv sync --locked`                                          | uv                 | A1.18  |
-| `npx playwright install --with-deps chromium` | `uv run playwright install --with-deps chromium`            | Playwright         | A1.18  |
+| `npx playwright install --with-deps chromium` | None since A2.13: the job's image holds the browser         | Microsoft          | A2.13  |
 | `npm run smoke`, `--grep @smoke`              | `uv run pytest -m smoke`                                    | pytest             | A1.18  |
 | `npm run check`                               | The four commands of the README, in one step                | Ruff, mypy, pytest | A1.18  |
 | `skipSignUpOnCiUnlessAllowed()`               | `skip_sign_up_on_ci_unless_allowed()`, `pytest.skip`        | pytest             | A1.18  |
@@ -350,3 +350,19 @@ The TypeScript suite's report, summary and history, in pytest (lessons
 | `scripts/summary.ts`, from `results.json`   | `scripts/summary.py`, from `report/junit.xml`        | The suite     | A2.12  |
 | `scripts/history.ts`, the branch `history`  | Allure's `history.jsonl`, on the branch `history`    | Allure Report | A2.12  |
 | `scripts/notify.ts`, `config/triage.ts`     | Not translated: the team keeps one notice, one rota  | Nobody        | A2.12  |
+
+## The run's tools
+
+What each run is made of, pinned, in TypeScript and in Python (lessons
+2.8.2, 2.8.7 and A2.13, `docs/pipeline.md`).
+
+| In shoplab-suite                               | In shoplab-suite-py                                     | Who does it    | Lesson |
+| ---------------------------------------------- | ------------------------------------------------------- | -------------- | ------ |
+| `ci/Dockerfile`, built by `image.yml`          | None: Microsoft's image for the locked Playwright       | Microsoft      | A2.13  |
+| The suite's image in GHCR, pinned by digest    | `mcr.microsoft.com/playwright/python`, pinned by digest | GitHub Actions | A2.13  |
+| Node.js, `FROM node:…@sha256:…` in the image   | Python, `.python-version` with a whole version          | uv             | A2.13  |
+| npm, the image's own                           | uv, `version:` of `setup-uv`                            | GitHub Actions | A2.13  |
+| `npm ci`, from `package-lock.json`             | `uv sync --locked`, from `uv.lock`                      | uv             | A1.18  |
+| `npx playwright install --with-deps` in images | Already in the image, for its Playwright version        | Microsoft      | A2.13  |
+| A second image for Firefox and WebKit          | The same image: it holds every engine                   | Microsoft      | A2.13  |
+| Half an upgrade, red in the pipeline           | Red first in `tests/test_code_rules.py`                 | The suite      | A2.13  |

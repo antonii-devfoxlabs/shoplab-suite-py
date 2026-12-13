@@ -25,13 +25,14 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `docs/flakiness.md`                       | Flaky tests: burn-in and a new order (A2.8); reruns and quarantine (A2.9)                                 |
 | `docs/speed.md`                           | Speed: durations, distribution modes, a worker group, the last failed first, testmon (A2.10)              |
 | `docs/reports.md`                         | Reports for machines and people: JUnit XML, Allure, the summary, the history (A2.11, A2.12)               |
+| `docs/pipeline.md`                        | What every run is made of: the image, uv, Python and the packages, pinned; a planned upgrade (A2.13)      |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                      |
 | `allurerc.yaml`                           | Allure Report's settings: the results, the one-file report, the history (A2.11)                           |
 | `conftest.py`                             | How every run is set up: the suite's plugins, the shop's address, English pages, deadlines                |
 | `uv.lock`                                 | The exact version of every package, written by uv                                                         |
-| `.python-version`                         | The Python the suite runs on: 3.14                                                                        |
+| `.python-version`                         | The Python the suite runs on, a whole version: 3.14.8 (A2.13)                                             |
 | `.gitignore`                              | What Git leaves out: `.venv/`, `__pycache__/`, `playwright/.auth/`, `.env`, `test-results/`, `report/`, … |
-| `.github/workflows/tests.yml`             | Runs the suite on every push and pull request, and every night (A1.18); burns in changed tests (A2.8)     |
+| `.github/workflows/tests.yml`             | Runs the suite on every push and pull request, and every night (A1.18), in a pinned image (A2.13)         |
 | `.env.example`                            | The settings the suite reads, with no values: copy it to `.env`                                           |
 | `config/web.env`, `config/services.env`   | Each shop's own settings: its address, and whether it has accounts (A2.5)                                 |
 | `tests/conftest.py`                       | Fixtures for every test: API requests, a new customer, the shared customer's sign-in                      |
@@ -44,7 +45,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/ui/test_account.py`                | Signed-in pages: the account and the orders, as the shared customer, on one worker (A2.10)                |
 | `tests/ui/test_checkout.py`               | The checkout form, per new customer: an order, each empty field (soft)                                    |
 | `tests/ui/test_sign_up.py`                | A new customer signs up through the form                                                                  |
-| `tests/test_code_rules.py`                | Read the suite's code: no fixed sleep, no pause, no comment that silences a check, the layer rule         |
+| `tests/test_code_rules.py`                | Read the suite's code: no fixed sleep, no pause, no silencing comment, the layers, the CI image (A2.13)   |
 | `tests/test_summary.py`                   | The summary's verdicts: a test that passed only on its rerun is flaky (A2.12)                             |
 | `tests/api/test_catalogue.py`             | The products API: search, each name a subtest, name order, with no browser                                |
 | `tests/api/test_catalogue_pages.py`       | The products API's pages: five products a page, the page picked by a seed                                 |
@@ -191,7 +192,10 @@ reads the history of `main`, kept on the branch `history`.
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
-It installs Python 3.14 and the packages by itself.
+It installs Python 3.14.8, the version in `.python-version`, and the
+packages by itself. The first command downloads the Chromium made for
+the Playwright version in `uv.lock`. The pipeline runs the same Python
+and packages in Microsoft's image for that version (`docs/pipeline.md`).
 
 ```bash
 uv run playwright install chromium
@@ -290,6 +294,7 @@ run would use, after every layer.
 | `a2-l10`   | Lesson A2.10: durations, a worker group, testmon       |
 | `a2-l11`   | Lesson A2.11: JUnit XML, Allure, steps and attachments |
 | `a2-l12`   | Lesson A2.12: the summary and the history on GitHub    |
+| `a2-l13`   | Lesson A2.13: a pinned image, uv and Python            |
 | `a2`       | Part 2, The Level 2 Framework in Python, so far        |
 
 ## Use invented data only
