@@ -121,7 +121,8 @@ jobs:
           uv run pytest --count=10 -m "not quarantine" $changed
         env:
           # The pull request's target branch; the default one for the button
-          BASE: ${{ github.base_ref || github.event.repository.default_branch }}
+          BASE: >-
+            ${{ github.base_ref || github.event.repository.default_branch }}
           SHOPLAB_ALLOW_SIGN_UP: ${{ vars.SHOPLAB_ALLOW_SIGN_UP }}
 
       - name: Keep the report
