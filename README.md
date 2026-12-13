@@ -63,7 +63,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `shoplab_suite/api/api_error.py`          | The body of every error of the shop's API, `ApiError`, and `read_error` (A2.4)                            |
 | `shoplab_suite/api/expect_status.py`      | The status check, `expect_status`: path, statuses, the shop's reason (A2.6)                               |
 | `shoplab_suite/helpers/cart.py`           | A shared step: put a product in the cart through the API                                                  |
-| `shoplab_suite/helpers/catalogue.py`      | Each category a worker has read, kept as a tuple that no test can sort (A2.8)                             |
+| `shoplab_suite/helpers/catalogue.py`      | Each category a worker has read, kept as a tuple: no test can sort, add or remove (A2.8)                  |
 | `shoplab_suite/helpers/account_pool.py`   | The account pool: each worker's accounts by its number, from its worker id (A2.7)                         |
 | `shoplab_suite/helpers/seed_pool.py`      | Signs up the pool's missing accounts, through the API (A2.7)                                              |
 | `shoplab_suite/helpers/pdf_text.py`       | The text of a PDF file, with pypdf (A2.7)                                                                 |
@@ -208,7 +208,7 @@ suite against `docs/level-1-checklist.md` (lesson A1.18).
 
 Every run takes the tests in a new random order (pytest-randomly), and
 the header names its seed: `Using --randomly-seed=<seed>`. To take the
-same order again, give it back with one worker:
+same order again, give it back with no workers:
 `uv run pytest -n 0 --randomly-seed=<seed>`. `-p no:randomly` runs the
 files in their own order. `docs/flakiness.md` says why it needs `-n 0`.
 

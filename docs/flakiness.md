@@ -23,8 +23,8 @@ uv run pytest --count=10 <the files it printed>
   helper alone selects no test.
 - The pipeline's `burn-in` job does the same on every pull request,
   after the test job is green.
-- A green burn-in is not a zero rate: ten greens leave room for one red
-  in three (lesson 2.6.1, the rule of three).
+- A green burn-in is not a zero rate: a test red one run in three still
+  passes all ten copies about one time in sixty (lesson 2.6.2).
 
 ## Diagnosing: a new order on every run
 
@@ -42,15 +42,15 @@ Using --randomly-seed=2747454368
 | Take the last run's order again | `uv run pytest -n 0 --randomly-seed=last`   |
 | Run in the files' own order     | `uv run pytest -p no:randomly`              |
 
-- **One worker, or not the same order.** The seed fixes the order of
+- **No workers, or not the same order.** The seed fixes the order of
   the list. pytest-xdist hands its tests to whichever worker is free,
   so with workers, the tests that share a worker change from run to
   run. With `-n 0`, one process runs them all, in the seed's order.
 - **A test red only after another test** reads something an earlier
   test on its worker left behind: a module-level dictionary, a cache
   (lesson 2.6.4). With `-n 0` and the red seed it is red every run.
-- pytest-randomly also calls `random.seed()` with its seed before every
-  test. The suite's `random` fixture does not use that module: it has
+- pytest-randomly also calls `random.seed()` before every test, with a
+  number made from its seed and the test's id. The suite's `random` fixture does not use that module: it has
   its own `Random`, and its own seed, `--shoplab-seed` (lesson A2.1).
   The order and the data stay two dials: change one at a time.
 
