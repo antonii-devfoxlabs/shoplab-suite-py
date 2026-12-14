@@ -401,3 +401,4 @@ out of the other's way (lesson A2.16, `docs/two-suites.md`).
 | --------------------------------------- | ---------------------------------------------------- | ----------- | ------ |
 | `ana-k7.worker-0.customer@example.com`  | `ana-k7.py.worker-0.customer@example.com`            | You         | A2.16  |
 | `@playwright/test` 1.65 in `package.json` | `playwright` 1.65 in `uv.lock`: upgraded together  | You         | A2.16  |
+| `docs/level-2-checklist.md`             | `docs/level-2-checklist.md`, with this suite's evidence | You      | A2.16  |

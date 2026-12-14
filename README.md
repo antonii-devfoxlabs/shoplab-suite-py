@@ -22,6 +22,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `docs/runner-map.md`                      | Each job of Playwright Test, and who does it here (A1.1)                                                     |
 | `docs/layers.md`                          | The layers, the package, the fixtures, the API clients, Gherkin, a red (A2.2–6)                              |
 | `docs/level-1-checklist.md`               | The whole suite against Level 1's promise (A1.18)                                                            |
+| `docs/level-2-checklist.md`               | The whole framework against Level 2's promise (A2.16)                                                        |
 | `docs/flakiness.md`                       | Flaky tests: burn-in and a new order (A2.8); reruns and quarantine (A2.9)                                    |
 | `docs/speed.md`                           | Speed: durations, distribution modes, a worker group, the last failed first, testmon (A2.10), shards (A2.14) |
 | `docs/reports.md`                         | Reports for machines and people: JUnit XML, Allure, the summary, the history (A2.11, A2.12)                  |
@@ -312,7 +313,8 @@ it skips the tests that sign up a customer, unless the repository's
 variable `SHOPLAB_ALLOW_SIGN_UP` is `yes`.
 
 Once in a while, and before you call the suite done, read the whole
-suite against `docs/level-1-checklist.md` (lesson A1.18).
+suite against `docs/level-1-checklist.md` (lesson A1.18), then against
+`docs/level-2-checklist.md` (lesson A2.16).
 
 Every run takes the tests in a new random order (pytest-randomly), and
 the header names its seed: `Using --randomly-seed=<seed>`. To take the
