@@ -13,6 +13,11 @@ Role = Literal["customer", "second-customer"]
 ROLES: list[Role] = ["customer", "second-customer"]
 
 
+# This suite's part of every pool email. shoplab-suite's emails have
+# none: ana-k7.worker-0.customer there, ana-k7.py.worker-0.customer here
+SUITE = "py"
+
+
 @dataclass
 class PoolAccount:
     email: str
@@ -34,9 +39,11 @@ def pool_account(name: str) -> PoolAccount:
             "Set both SHOPLAB_ACCOUNT_POOL and SHOPLAB_ACCOUNT_POOL_PASSWORD",
         )
     # The pool's name starts every email: it keeps your accounts apart
-    # from every other pool on the same shop
+    # from every other pool on the same shop. SUITE comes next, so the
+    # TypeScript suite and this one never sign in to one account, even
+    # when both read the same pool name (lesson A2.16)
     return PoolAccount(
-        f"{pool}.{name}@example.com",
+        f"{pool}.{SUITE}.{name}@example.com",
         password.get_secret_value(),
     )
 

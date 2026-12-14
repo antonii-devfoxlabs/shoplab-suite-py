@@ -26,6 +26,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `docs/speed.md`                           | Speed: durations, distribution modes, a worker group, the last failed first, testmon (A2.10), shards (A2.14) |
 | `docs/reports.md`                         | Reports for machines and people: JUnit XML, Allure, the summary, the history (A2.11, A2.12)                  |
 | `docs/pipeline.md`                        | What every run is made of: the image, uv, Python and the packages, pinned; a planned upgrade (A2.13)         |
+| `docs/two-suites.md`                      | Two suites, one shop: what differs, which tests live where, the rules for both (A2.16)                       |
 | `docs/visual.md`                          | Screenshot comparison: the helper, the browser server, the review; the browser matrix (A2.15)                |
 | `pyproject.toml`                          | The project: its packages, and the settings of pytest, Ruff and mypy                                         |
 | `allurerc.yaml`                           | Allure Report's settings: the results, the one-file report, the history (A2.11)                              |
@@ -49,6 +50,7 @@ browser in both. Every test here passes on ShopLab build 1.0.
 | `tests/ui/test_checkout.py`               | The checkout form, per new customer: an order, each empty field (soft)                                       |
 | `tests/ui/test_sign_up.py`                | A new customer signs up through the form                                                                     |
 | `tests/test_code_rules.py`                | Read the suite's code: no fixed sleep, no pause, no silencing comment, the layers, the CI image (A2.13)      |
+| `tests/test_account_pool.py`              | The pool's emails are never the TypeScript suite's (A2.16)                                                   |
 | `tests/test_summary.py`                   | The summary's verdicts: a test that passed only on its rerun is flaky (A2.12)                                |
 | `tests/api/test_catalogue.py`             | The products API: search, each name a subtest, name order, with no browser                                   |
 | `tests/api/test_catalogue_pages.py`       | The products API's pages: five products a page, the page picked by a seed                                    |
@@ -222,6 +224,13 @@ phone, one pytest run each. `docs/visual.md` holds the review, and
 `docs/runner-map.md` what stands in for projects, UI mode, component
 tests and merged reports.
 
+Lesson A2.16 runs both suites against one shop. The pool's emails carry
+`py`, so the two suites never sign in to one account, and
+`docs/two-suites.md` says what really differs, which tests live where,
+and the rules for living with both. Its project step adds
+`docs/level-2-checklist.md`, the level's checklist with this suite's
+evidence, and Part 2 ends.
+
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -345,7 +354,8 @@ run would use, after every layer.
 | `a2-l13`   | Lesson A2.13: a pinned image, uv and Python            |
 | `a2-l14`   | Lesson A2.14: shards by duration, one joined report    |
 | `a2-l15`   | Lesson A2.15: screenshots, the browser matrix          |
-| `a2`       | Part 2, The Level 2 Framework in Python, so far        |
+| `a2-l16`   | Lesson A2.16: two suites, one shop; Level 2 checklist  |
+| `a2`       | The end of Part 2, The Level 2 Framework in Python     |
 
 ## Use invented data only
 

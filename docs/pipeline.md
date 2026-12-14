@@ -55,3 +55,7 @@ mcr.microsoft.com/playwright/python:v<version>-noble`, its first
 - **Python**: the new version in `.python-version`.
 - **uv**: the new version in every `version:` of `setup-uv`.
 - **At least once a month**, so no upgrade is a big one.
+- **Both suites in the same week.** shoplab-suite's browser server
+  serves only a client with the same first two numbers, so Playwright
+  moves in both suites, and in `scripts/browser_server.py`, together
+  (`docs/two-suites.md`, lesson A2.16).

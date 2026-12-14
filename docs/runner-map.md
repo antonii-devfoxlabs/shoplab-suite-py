@@ -391,3 +391,13 @@ A2.15, `docs/visual.md`).
 | UI mode, `npx playwright test --ui`           | Not translated: `--headed`, `PWDEBUG=1`, `show-trace` (A1.4, A1.16) | Playwright              | A2.15  |
 | Component tests                               | None here: they stay with the components, in shoplab-services      | Vitest, in that project | A2.15  |
 | `merge-reports`                               | `scripts/summary.py` with many files, one Allure report            | The suite, Allure       | A2.14  |
+
+## Two suites, one shop
+
+What the two suites share when they test one shop, and how each keeps
+out of the other's way (lesson A2.16, `docs/two-suites.md`).
+
+| In shoplab-suite                        | In shoplab-suite-py                                  | Who does it | Lesson |
+| --------------------------------------- | ---------------------------------------------------- | ----------- | ------ |
+| `ana-k7.worker-0.customer@example.com`  | `ana-k7.py.worker-0.customer@example.com`            | You         | A2.16  |
+| `@playwright/test` 1.65 in `package.json` | `playwright` 1.65 in `uv.lock`: upgraded together  | You         | A2.16  |
