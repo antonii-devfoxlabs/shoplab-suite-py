@@ -63,9 +63,9 @@ once, for both suites, and this file points to it
 
 ## 7. Feedback stays inside its time budget
 
-- [ ] One team, one budget: the last pull request's run fits the ten
+- [ ] One team, one budget: the last run of `main` fits the ten
       minutes of shoplab-suite's `docs/speed.md`. Read **Total
-      duration** on its page.
+      duration** on its page. A pull request's run has the same jobs.
 
 ## 8. The team owns the pipeline
 
